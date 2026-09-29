@@ -42,6 +42,11 @@ local function apply()
   end
 end
 
+-- Re-read the theme file and apply it now (used by the theme picker).
+function M.apply()
+  apply()
+end
+
 function M.setup()
   last_mtime = mtime(theme_file)
 
