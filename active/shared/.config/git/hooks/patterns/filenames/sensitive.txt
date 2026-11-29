@@ -1,0 +1,14 @@
+# Staged paths that usually hold secrets. One extended regular expression per
+# line, matched against the path from the repository root. Safe look-alikes
+# such as .env.example, id_ed25519.pub, and *.pem certificates are not listed.
+(^|/)\.env$
+(^|/)\.env\.(local|dev|development|test|staging|prod|production)$
+(^|/)id_(rsa|dsa|ecdsa|ed25519)$
+\.(p12|pfx|jks|kdbx|kdb|keyx)$
+\.tfstate(\.backup)?$
+(^|/)\.kube/config$
+(^|/)kubeconfig$
+(^|/)\.netrc$
+(^|/)\.pgpass$
+(^|/)\.aws/credentials$
+(^|/)\.(zsh|bash)_history$

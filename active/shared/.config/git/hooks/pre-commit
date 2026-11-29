@@ -1,20 +1,47 @@
 #!/usr/bin/env zsh
 emulate -L zsh
 
-# ---------- 1. secret scan (your guard) ----------
-pattern_dir="${0:A:h}/patterns/active"
+# Global commit guard. Git runs this for every repository on the machine
+# (core.hooksPath in the managed .gitconfig), before each commit.
+#   1. Block staged files whose NAME looks sensitive  (patterns/filenames/*.txt)
+#   2. Block staged files whose CONTENT looks like a secret (patterns/active/*.txt)
+#   3. Run the repository's own pre-commit hook, if it has one
+# To commit something it flags on purpose: git commit --no-verify
+
+hook_dir="${0:A:h}"
+read_patterns() {  # print the non-comment, non-blank lines of the given files
+  cat -- "$@" | grep -vE '^[[:space:]]*(#|$)'
+}
+
+# ---------- content patterns must exist: never commit blind ----------
+pattern_dir="$hook_dir/patterns/active"
 files=($pattern_dir/*.txt(N))
 if (( ${#files} == 0 )); then
   echo "guard: no active pattern files in $pattern_dir — refusing to commit blind."; exit 1
 fi
-patterns=("${(@f)$(cat -- $files | grep -vE '^[[:space:]]*(#|$)')}")
+patterns=("${(@f)$(read_patterns $files)}")
 patterns=(${(M)patterns:#?*})
 (( ${#patterns} == 0 )) && { echo "guard: no usable patterns — refusing."; exit 1; }
 
-staged=$(git diff --cached --name-only --diff-filter=ACM)
+# File-name rules are optional; an empty or missing folder means none.
+name_files=($hook_dir/patterns/filenames/*.txt(N))
+name_patterns=()
+if (( ${#name_files} )); then
+  name_patterns=("${(@f)$(read_patterns $name_files)}")
+  name_patterns=(${(M)name_patterns:#?*})
+fi
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
 if [[ -n $staged ]]; then
   fail=0
   for f in ${(f)staged}; do
+    # ---------- 1. sensitive file names ----------
+    for p in $name_patterns; do
+      if print -r -- "$f" | grep -Eq -- "$p"; then
+        echo "Blocked: '$f' is a kind of file that usually holds secrets  /$p/"; fail=1
+      fi
+    done
+    # ---------- 2. secret-looking content ----------
     content=$(git show ":$f" 2>/dev/null) || continue
     for p in $patterns; do
       if print -r -- "$content" | grep -Eq -- "$p"; then
@@ -22,10 +49,14 @@ if [[ -n $staged ]]; then
       fi
     done
   done
-  (( fail )) && { echo "\nCommit aborted — secrets belong in your out-of-git env file."; exit 1; }
+  if (( fail )); then
+    echo "\nCommit aborted — secrets belong in your out-of-git env file."
+    echo "If this is a false alarm, commit with: git commit --no-verify"
+    exit 1
+  fi
 fi
 
-# ---------- 2. delegate to the repo's own hook, if any ----------
+# ---------- 3. delegate to the repo's own hook, if any ----------
 repo_hook="$(git rev-parse --git-dir)/hooks/pre-commit"
 if [[ -x $repo_hook ]]; then
   echo "guard: passed — running repo's own pre-commit hook..."

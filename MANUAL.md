@@ -49,6 +49,7 @@ Run the aggregate doctor or any check individually:
 | `bash doctor/default-shell.sh` | Account login shell. |
 | `bash doctor/symlinks.sh` | Configuration links of the selected groups; leftover links of unselected groups. |
 | `bash doctor/packages.sh` | Programs the selected groups need; undeclared top-level packages. |
+| `bash doctor/git-guard.sh` | The commit guard is wired into Git and has patterns to scan with. |
 | `bash doctor/herdr-integrations.sh` | Installed agent hooks versus reviewed versions. |
 | `bash doctor/omarchy-vendored.sh` | Render every Mac palette for Ghostty/Neovim; on Linux also detect missing counterparts. Does not compare colors byte for byte. |
 
@@ -69,6 +70,8 @@ The runner discovers `tests/*.sh`, runs each script separately, continues
 after failures, and returns nonzero if any suite fails. For a focused check,
 run a suite directly, for example `bash tests/packages.sh`.
 
+`bash tests/git-guard.sh` commits secret-shaped content and sensitive file
+names in a fixture repository and expects each to be blocked.
 The package suite checks requirement presence, ownership, add-on groups, and
 report-only platforms using stub package managers. `bash tests/groups.sh`
 checks the shipped lists, selection rules, and group-aware sync, backup, and
@@ -424,10 +427,26 @@ git config --show-origin --get core.hooksPath
 zsh ~/Projects/home/appdots/active/shared/.config/git/hooks/pre-commit
 ```
 
-The guard needs Zsh, Git and grep. It scans staged added/copied/modified files
-using `active/shared/.config/git/hooks/patterns/active/*.txt`, fails on a
-match or missing patterns, then **executes an executable repo-local
-`.git/hooks/pre-commit`**, if present. Review that local hook before invoking
+The guard runs before every commit in every repository on the machine. It is
+part of the `core` group, so it is installed on every machine, lite ones
+included, and `./doctor.sh` (`doctor/git-guard.sh`) confirms it is in force.
+
+It needs Zsh, Git and grep. It checks staged added, copied, modified, and
+renamed files two ways:
+
+- **By name:** paths that usually hold secrets, listed in
+  `patterns/filenames/*.txt` (`.env`, private SSH keys, `*.tfstate`,
+  `.kube/config`, `*.kdbx`, `.netrc`, shell history). Safe look-alikes such as
+  `.env.example`, `*.pub`, and `*.pem` certificates are not blocked.
+- **By content:** token shapes listed in `patterns/active/*.txt` (GitHub,
+  GitLab, AWS, AI providers, Slack, Stripe, Vault, Terraform Cloud, Docker Hub,
+  Tailscale, private keys, kubeconfig client keys).
+
+It fails on a match or on missing content patterns, then **executes an
+executable repo-local `.git/hooks/pre-commit`**, if present. To commit
+something it flags on purpose, use `git commit --no-verify`. It matches known
+shapes only: a password written in plain words is not detected, so it lowers
+the risk of a public leak without removing it. Review that local hook before invoking
 the guard manually. Edit active pattern files to change the scan; archived
 patterns are not loaded. A repo-local `core.hooksPath` overrides the global
 setting. Wikinotes' `scripts/git-hook-dir-audit.sh` inventories these overrides.

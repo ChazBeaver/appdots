@@ -15,6 +15,12 @@ what an agent must do differently here.
   tests, and documentation support those scopes. Hyprland and Omarchy config
   belong to hyprdots; global agent rules and portable skills belong to
   agentdots. Repository procedures belong in `.agents/skills/`.
+- The global commit guard (`active/shared/.config/git/hooks/pre-commit` and
+  its `patterns/` lists) protects every repository on the machine, most of
+  which are public. Keep it in the `core` group, keep it failing closed when
+  patterns are missing, and add a case to `tests/git-guard.sh` with any new
+  rule. Never use `--no-verify` yourself, and never weaken a rule to get a
+  commit through; report the match instead.
 - Never commit secrets, credentials, browser or password-manager state, or
   shell history. `.gitignore` already lists the known ones; extend it before
   adding a new config directory.

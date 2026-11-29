@@ -26,6 +26,16 @@ repairs, installed helpers, shell functions, aliases, and their prerequisites.
 managers, the unattended `--non-interactive` form, private logs, failures, and
 recovery.
 
+## 🛡 Commit guard
+
+A pre-commit hook installed on every machine (it is in the `core` group)
+checks each commit in every repository and blocks files that look like
+secrets, by name (`.env`, private keys, `*.tfstate`, `.kube/config`) or by
+content (GitHub, GitLab, AWS, AI-provider and other tokens, private keys). The
+rules are plain lists under `active/shared/.config/git/hooks/patterns/`. A
+deliberate override is `git commit --no-verify`. See
+[MANUAL.md](MANUAL.md#git-guard-and-application-shortcuts).
+
 ## 🧩 Groups, profiles, and add-ons
 
 Every application and config belongs to a group, and a machine installs a
@@ -108,13 +118,14 @@ See [the manual](MANUAL.md#install-update-and-diagnose) for individual suites.
 ./doctor.sh
 ```
 
-Runs five checks:
+Runs six checks:
 
 Every check follows the groups selected on this machine; a check that belongs to an unselected group reports that it was skipped.
 
 - **`doctor/default-shell.sh`** — verifies the account login shell is the installed zsh and names the fix (`./install.sh reinstall`, or `chsh` where packages are not installed for you)
 - **`doctor/symlinks.sh`** — verifies every symlink of the selected groups exists and points correctly, and that no link remains for an unselected group
 - **`doctor/packages.sh`** — checks that every program the selected groups need is present, and separately reports undeclared top-level packages. Omarchy base/hardware manifests and Hyprdots package/plugin declarations establish ownership.
+- **`doctor/git-guard.sh`** — verifies the commit guard is in force: Git's global hooks path points at the managed hooks, the pre-commit hook can run, and it has secret patterns to scan with
 - **`doctor/herdr-integrations.sh`** — verifies each Herdr agent integration declared in `integrations/herdr.sh` is installed and still at the reviewed version (see [Herdr agent integrations](#-herdr-agent-integrations))
 - **`doctor/omarchy-vendored.sh`** — verifies every stored Mac palette renders for Ghostty and Neovim; on Linux, also checks that every installed Linux palette has a Mac counterpart
 
@@ -460,6 +471,7 @@ appdots/
 │   └── macos/           # macOS scripts          → ~/.local/bin/
 ├── doctor/
 │   ├── default-shell.sh       # Login-shell drift check
+│   ├── git-guard.sh           # Commit guard (secret scan) is in force
 │   ├── herdr-integrations.sh  # Herdr agent hook drift check
 │   ├── packages.sh            # Package drift check
 │   └── symlinks.sh            # Symlink drift check

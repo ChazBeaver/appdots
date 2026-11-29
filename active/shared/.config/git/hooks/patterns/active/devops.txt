@@ -1,0 +1,9 @@
+# DevOps and infrastructure tokens (Vault, Terraform Cloud, Docker Hub, Tailscale, PyPI, Hugging Face, age, kubeconfig)
+hvs\.[A-Za-z0-9_-]{24,}
+[A-Za-z0-9]{14}\.atlasv1\.[A-Za-z0-9_-]{60,}
+dckr_pat_[A-Za-z0-9_-]{20,}
+tskey-(auth|api|client)-[A-Za-z0-9]{10,}-[A-Za-z0-9]{20,}
+pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}
+hf_[A-Za-z0-9]{30,}
+AGE-SECRET-KEY-1[A-Z0-9]{50,}
+client-key-data:[[:space:]]*[A-Za-z0-9+/=]{40,}
