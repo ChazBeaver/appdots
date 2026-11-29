@@ -1,0 +1,9 @@
+# Packages Omarchy installed on this kind of machine that its current package
+# lists no longer name. Omarchy manages these; appdots only records them so
+# doctor does not report them as undeclared. Appdots never installs or removes
+# anything listed here. One name per line.
+clang
+kdenlive
+lazydocker
+obs-studio
+xournalpp

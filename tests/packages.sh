@@ -54,6 +54,10 @@ export PATH="$fixture/bin:$PATH"
 check() { bash "$fixture/app/doctor/packages.sh" > "$fixture/output" 2>&1; }
 
 check || { cat "$fixture/output"; fail 'installed non-leaf/dependency or known sibling/Omarchy package reported as drift'; }
+# A package Omarchy shipped earlier, listed in omarchy-shipped.txt, is not drift.
+printf '# listed\nshipped-by-omarchy\n' > "$fixture/app/packages/linux/omarchy-shipped.txt"
+printf 'shipped-by-omarchy\n' >> "$fixture/leaves"
+check || { cat "$fixture/output"; fail 'a package Omarchy shipped was reported as undeclared'; }
 printf 'unknown-app\n' >> "$fixture/leaves"
 if check; then fail 'undeclared top-level package was accepted'; fi
 grep -q '+ unknown-app' "$fixture/output" || fail 'missing extra-package diagnosis'

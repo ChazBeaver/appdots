@@ -1,0 +1,32 @@
+# Misty Pines — palette drawn from its animated wallpapers
+mode = "dark"
+
+accent = "#d98a3a"
+selection = "#33474c"
+muted = "#55696c"
+
+background = "#161c1b"
+dark_background = "#101514"
+darker_background = "#0b0f0e"
+lighter_background = "#26302f"
+
+foreground = "#d5dedc"
+dark_foreground = "#8a9a99"
+light_foreground = "#e2e9e8"
+bright_foreground = "#f1f5f4"
+
+red = "#cf6a55"
+yellow = "#dcb45c"
+orange = "#d98a3a"
+green = "#7fa37f"
+cyan = "#7fb0b8"
+blue = "#6f97ab"
+magenta = "#a88aa8"
+brown = "#6f5236"
+
+bright_red = "#da8b7a"
+bright_yellow = "#e4c480"
+bright_green = "#9bb79b"
+bright_cyan = "#9bc1c8"
+bright_blue = "#8faebd"
+bright_magenta = "#bba4bb"

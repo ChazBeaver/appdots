@@ -1,0 +1,32 @@
+# Purple Stardust — palette drawn from its animated wallpapers
+mode = "dark"
+
+accent = "#d05fc0"
+selection = "#3a1f5c"
+muted = "#5d4a80"
+
+background = "#140b26"
+dark_background = "#0e071b"
+darker_background = "#090412"
+lighter_background = "#24143f"
+
+foreground = "#e4d8f2"
+dark_foreground = "#9a86b8"
+light_foreground = "#eee5f8"
+bright_foreground = "#f7f2fc"
+
+red = "#f0668a"
+yellow = "#f0c97a"
+orange = "#f09a6e"
+green = "#7fd8a8"
+cyan = "#6fc8f0"
+blue = "#6f8cf0"
+magenta = "#d05fc0"
+brown = "#6b4a5a"
+
+bright_red = "#f388a4"
+bright_yellow = "#f3d597"
+bright_green = "#9be1bb"
+bright_cyan = "#8fd4f3"
+bright_blue = "#8fa5f3"
+bright_magenta = "#da82ce"

@@ -1,0 +1,32 @@
+# Koi Pond — deep pond teal, lily-pad green, koi orange and gold, lotus pink
+mode = "dark"
+
+accent = "#f0803c"
+selection = "#23505a"
+muted = "#4f7068"
+
+background = "#10242a"
+dark_background = "#0b1a1f"
+darker_background = "#071216"
+lighter_background = "#1d3a41"
+
+foreground = "#d8e6df"
+dark_foreground = "#86a39b"
+light_foreground = "#e6f0ea"
+bright_foreground = "#f3f8f4"
+
+red = "#e0483a"
+yellow = "#f2c14e"
+orange = "#f0803c"
+green = "#7fbf4a"
+cyan = "#5fc4c0"
+blue = "#4f93b0"
+magenta = "#e58fb4"
+brown = "#6b5a45"
+
+bright_red = "#f0665a"
+bright_yellow = "#f7d377"
+bright_green = "#9bd568"
+bright_cyan = "#82d9d5"
+bright_blue = "#6fb0cb"
+bright_magenta = "#f2abc8"

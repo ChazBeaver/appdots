@@ -1,0 +1,32 @@
+# Deep Space Blue — palette drawn from its animated wallpapers
+mode = "dark"
+
+accent = "#5aa9e6"
+selection = "#1c3558"
+muted = "#445a78"
+
+background = "#070d1a"
+dark_background = "#050912"
+darker_background = "#03060c"
+lighter_background = "#121d33"
+
+foreground = "#cfdcee"
+dark_foreground = "#7f93b0"
+light_foreground = "#dfe9f6"
+bright_foreground = "#f0f5fb"
+
+red = "#e06c75"
+yellow = "#e5c07b"
+orange = "#e29a6a"
+green = "#8fcf9f"
+cyan = "#6fd0e6"
+blue = "#5aa9e6"
+magenta = "#a48ee6"
+brown = "#6a5a4a"
+
+bright_red = "#e78c93"
+bright_yellow = "#ebce98"
+bright_green = "#a8dab4"
+bright_cyan = "#8fdaec"
+bright_blue = "#7ebcec"
+bright_magenta = "#b8a7ec"

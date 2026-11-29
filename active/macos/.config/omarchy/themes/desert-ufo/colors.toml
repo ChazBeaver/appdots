@@ -1,0 +1,32 @@
+# Desert UFO — palette drawn from its animated wallpapers
+mode = "dark"
+
+accent = "#e9a457"
+selection = "#4a321c"
+muted = "#7a6044"
+
+background = "#1c140c"
+dark_background = "#150f09"
+darker_background = "#0e0a06"
+lighter_background = "#2f2114"
+
+foreground = "#f0e2c8"
+dark_foreground = "#b09a78"
+light_foreground = "#f5ebd8"
+bright_foreground = "#fbf5e8"
+
+red = "#d9603c"
+yellow = "#f2cf73"
+orange = "#e9a457"
+green = "#a8b060"
+cyan = "#5fb0b8"
+blue = "#5f93b0"
+magenta = "#c98a9a"
+brown = "#7a4f2a"
+
+bright_red = "#e18367"
+bright_yellow = "#f5da92"
+bright_green = "#bbc183"
+bright_cyan = "#82c1c8"
+bright_blue = "#82abc1"
+bright_magenta = "#d5a4b0"

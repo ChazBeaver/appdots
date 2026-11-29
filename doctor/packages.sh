@@ -161,6 +161,14 @@ omarchy_base="$(
   fi
 )"
 
+# Omarchy manages Omarchy things: everything in its own package repository,
+# and what an earlier Omarchy installed that its current lists no longer name
+# (packages/linux/omarchy-shipped.txt), counts as known here.
+omarchy_owned="$(
+  pacman -Slq omarchy 2>/dev/null || true
+  extract_omarchy_base "$APPDOTS_DIR/packages/linux/omarchy-shipped.txt"
+)"
+
 arch_essentials="$(printf '%s\n' "${ARCH_ESSENTIALS[@]}" | sort -u)"
 
 sibling_dir="$(resolve_sibling_dir)"
@@ -187,8 +195,8 @@ fi
 # Keep the narrower top-level set only for detecting undeclared additions.
 explicit_leaves="$(pacman -Qqett 2>/dev/null | sort -u)"
 
-known="$(printf '%s\n%s\n%s\n%s\n' \
-  "$appdots_declared" "$omarchy_base" "$arch_essentials" "$sibling_declared" \
+known="$(printf '%s\n%s\n%s\n%s\n%s\n' \
+  "$appdots_declared" "$omarchy_base" "$omarchy_owned" "$arch_essentials" "$sibling_declared" \
   | sort -u | grep -v '^$')"
 
 extra="$(comm -23 <(echo "$explicit_leaves") <(echo "$known"))"
