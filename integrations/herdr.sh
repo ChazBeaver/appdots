@@ -13,7 +13,7 @@
 # Upgrade procedure: see README → "Herdr agent integrations".
 
 HERDR_INTEGRATIONS=(
-  "claude=10"
-  "codex=8"
-  "opencode=12"
+  "claude=11"
+  "codex=10"
+  "opencode=13"
 )
