@@ -2,7 +2,8 @@
 set -euo pipefail
 IFS=$'\n\t'
 # appdots/doctor/symlinks.sh
-# Verify every symlink sync.sh would create actually exists and points correctly.
+# Verify every symlink sync.sh would create for the selected groups exists and
+# points correctly, and that no link remains for a group that is not selected.
 # Read-only. Distinguishes:
 #   - DRIFT (error)   : user symlink missing, wrong target, or replaced by a real file
 #   - EXTERNAL (info) : user symlink correctly points at the repo source, but the
@@ -12,12 +13,15 @@ IFS=$'\n\t'
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")" &>/dev/null && pwd)"
 APPDOTS_DIR="$(cd -- "$SCRIPT_DIR/.." &>/dev/null && pwd)"
-ACTIVE_DIR="$APPDOTS_DIR/active"
 
 # shellcheck source=../lib/log.sh
 source "$APPDOTS_DIR/lib/log.sh"
 # shellcheck source=../lib/detect.sh
 source "$APPDOTS_DIR/lib/detect.sh"
+# shellcheck source=../lib/selection.sh
+source "$APPDOTS_DIR/lib/selection.sh"
+# shellcheck source=../lib/items.sh
+source "$APPDOTS_DIR/lib/items.sh"
 
 OS="$(detect_os)"
 DRIFT=0
@@ -68,68 +72,23 @@ check_link() {
   fi
 }
 
-check_home_scope() {
-  local home_path="$1"
-  [ -d "$home_path" ] || return 0
-
-  find "$home_path" -mindepth 1 -maxdepth 1 | while read -r entry; do
-    local base
-    base="$(basename "$entry")"
-    if [ -d "$entry" ] && [[ "$base" != .* ]]; then
-      find "$entry" -mindepth 1 -maxdepth 1 | while read -r item; do
-        check_link "$item" "$HOME/$(basename "$item")"
-      done
-    else
-      check_link "$entry" "$HOME/$base"
-    fi
-  done
-}
-
-check_config_scope() {
-  local cfg="$1"
-  [ -d "$cfg" ] || return 0
-  find "$cfg" -mindepth 1 -maxdepth 1 | while read -r item; do
-    local name
-    name="$(basename "$item")"
-    if [ -d "$item" ] && [ -f "$item/.appdots-link-contents" ]; then
-      find "$item" -mindepth 1 -maxdepth 1 ! -name .appdots-link-contents | while read -r child; do
-        check_link "$child" "$HOME/.config/$name/$(basename "$child")"
-      done
-    else
-      check_link "$item" "$HOME/.config/$name"
-    fi
-  done
-}
-
-check_macos_library_scope() {
-  local lib_path="$1"
-  [ -d "$lib_path" ] || return 0
-  [ "$OS" = "macos" ] || return 0
-
-  # Files only — directories under library/ are mirrored by sync, not symlinked
-  find "$lib_path" -mindepth 1 -type f | while read -r item; do
-    local rel target
-    rel="${item#$lib_path/}"
-    target="$HOME/Library/$rel"
-    check_link "$item" "$target"
-  done
-}
-
-check_scope() {
-  local scope="$1"
-  [ -d "$scope" ] || return 0
-  log_step "Checking: $scope"
-  check_home_scope          "$scope/HOME"
-  check_config_scope        "$scope/.config"
-  check_macos_library_scope "$scope/library"
-}
-
 echo
 log_info "Symlink drift check"
 echo
 
-check_scope "$ACTIVE_DIR/shared"
-check_scope "$ACTIVE_DIR/$OS"
+applied="$(selection_groups)" || exit 1
+log_info "Selected groups: $(printf '%s' "$applied" | tr '\n' ' ')"
+while IFS=$'\t' read -r source target group; do
+  if [ "$group" = unmapped ]; then
+    log_err "No group owns ${source#"$APPDOTS_DIR/"}; add it to packages/paths.tsv"
+    DRIFT=1
+  elif printf '%s\n' "$applied" | grep -Fxq -- "$group"; then
+    check_link "$source" "$target"
+  elif [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+    log_err "Linked but its group ($group) is not selected: $target"
+    DRIFT=1
+  fi
+done < <(managed_items "$APPDOTS_DIR" "$OS")
 
 echo
 if [ "$DRIFT" -eq 0 ] && [ "$EXTERNAL" -eq 0 ]; then

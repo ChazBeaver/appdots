@@ -38,18 +38,17 @@ _ad_fn_owned home-pull || fail 'home-pull is missing from the function palette'
 (( ! ${+functions[repos-update]} )) || fail 'retired repos-update remains callable after reload'
 [[ -z "${_AD_FN_DESCRIPTION[repos-update]:-}" ]] || fail 'retired registry entry remains after reload'
 [[ "${aliases[hp]:-}" == home-pull ]] || fail 'hp does not alias home-pull'
-[[ "${aliases[ht]:-}" == home-status ]] || fail 'ht does not alias home-status'
+[[ "${aliases[hs]:-}" == home-status ]] || fail 'hs does not alias home-status'
+[[ -z "${aliases[ht]:-}" ]] || fail 'retired ht alias remains'
 _ad_fn_owned home-status || fail 'home-status is missing from the palette'
-_ad_fn_matches home-status git ht || fail 'status alias is not searchable'
+_ad_fn_matches home-status git hs || fail 'status alias is not searchable'
 _ad_fn_matches home-pull git hp || fail 'short alias is not searchable'
 _ad_fn_matches home-pull git repos-update || fail 'former updater name is not searchable'
 for action in sync doctor; do
   _ad_fn_owned "home-$action" || fail "home-$action is missing from the palette"
   [[ "${_AD_FN_GROUP[home-$action]}" == projects ]] || fail "Wrong group for home-$action"
 done
-[[ "${aliases[hs]:-}" == home-sync ]] || fail 'hs does not alias home-sync'
 [[ "${aliases[hd]:-}" == home-doctor ]] || fail 'hd does not alias home-doctor'
-_ad_fn_matches home-sync projects hs || fail 'sync alias is not searchable'
 _ad_fn_matches home-doctor projects hd || fail 'doctor alias is not searchable'
 
 # APPDOTS_ENV_FILE also serves diagnostics; fixtures never change HOME or
@@ -151,7 +150,7 @@ git() {
   done
   command git "$@"
 }
-ht > "$APPDOTS_TEST_ROOT/status" 2>&1
+hs > "$APPDOTS_TEST_ROOT/status" 2>&1
 unfunction git
 report="$(<"$APPDOTS_TEST_ROOT/status")"
 [[ "$report" == *'home-status: 9 succeeded, 0 failed, 3 skipped'* ]] || fail "Wrong status summary: $report"
@@ -222,9 +221,9 @@ for action in sync doctor; do
   [[ "$SCRIPTS_GOOD_DIR" == 'caller value must survive' && "$APPDOTS_TEST_SCRIPT_LEAK" == original ]] || fail "$action leaked script or registry state"
 done
 printf 'export SCRIPTS_GOOD_DIR="$APPDOTS_TEST_ROOT/scripts-good"\n' > "$APPDOTS_ENV_FILE"
-hs > "$APPDOTS_TEST_ROOT/synced" 2>&1
+home-sync > "$APPDOTS_TEST_ROOT/synced" 2>&1
 hd > "$APPDOTS_TEST_ROOT/diagnosed" 2>&1
-[[ "$(<"$APPDOTS_TEST_ROOT/synced")" == *'home-sync: 1 succeeded, 0 failed, 0 skipped'* ]] || fail 'hs failed'
+[[ "$(<"$APPDOTS_TEST_ROOT/synced")" == *'home-sync: 1 succeeded, 0 failed, 0 skipped'* ]] || fail 'home-sync failed'
 [[ "$(<"$APPDOTS_TEST_ROOT/diagnosed")" == *'home-doctor: 1 succeeded, 0 failed, 0 skipped'* ]] || fail 'hd failed'
 log_ok 'Personal repository helpers: discovery, pulls, script execution, aliases, state isolation, and failure handling passed.'
 ZSH

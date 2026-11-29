@@ -12,13 +12,15 @@ cat > "$fixture/bin/sudo" <<'STUB'
 printf 'sudo %s\n' "$*" >> "$INSTALL_TEST_LOG"
 [[ "$1" == -n ]] || exit 99
 [[ "$2" != -l ]] || exit "${DENY_SUDO:-0}"
+[[ "${PACKAGE_EXIT:-0}" != 0 ]] || : > "$INSTALLED_MARK"
 exit "${PACKAGE_EXIT:-0}"
 STUB
 cat > "$fixture/bin/pacman" <<'STUB'
 #!/usr/bin/env bash
 case "$1" in
   -Qu) printf '%s' "${PENDING_UPDATES:-}"; exit "${QUERY_EXIT:-0}" ;;
-  -Qo|-Q) exit 0 ;;
+  -Qo) exit 0 ;;
+  -Q) [[ -e "$INSTALLED_MARK" ]] ;;
   *) exit 99 ;;
 esac
 STUB
@@ -61,7 +63,13 @@ expect_ready 0
 
 # Exercise the actual package entrypoint with readiness isolated above.
 cp "$repo"/packages/linux/* "$fixture/repo/packages/linux/"
-cp "$repo/lib/log.sh" "$fixture/repo/lib/"
+cp "$repo/lib/"{log,detect,selection,requirements}.sh "$fixture/repo/lib/"
+# One command-less package requirement that the stubbed pacman reports absent
+# until the stubbed transaction "installs" it.
+printf '[base]\nfixture-tool\n' > "$fixture/repo/packages/groups.txt"
+printf 'full = base\n' > "$fixture/repo/packages/profiles.txt"
+printf 'fixture-tool\t-\tfixture-tool\tfixture-tool\tfixture-tool\tall\n' > "$fixture/repo/packages/names.tsv"
+export APPDOTS_SELECTION_FILE="$fixture/no-selection" INSTALLED_MARK="$fixture/installed"
 printf '%s\n' 'unattended_linux_ready() { return "${READINESS_EXIT:-0}"; }' > "$fixture/repo/lib/unattended.sh"
 export APP_DOTS_DIR="$fixture/repo" DOTFILES_NONINTERACTIVE=1
 if [[ -f "$fixture/repo/packages/linux/install.sh" ]]; then
@@ -72,6 +80,7 @@ fi
 run_package() {
   local expected="$1" status=0; shift
   : > "$INSTALL_TEST_LOG"
+  rm -f -- "$INSTALLED_MARK"
   bash "$package_script" "$@" > "$fixture/packages.out" 2>&1 || status=$?
   [[ "$status" == "$expected" ]] || { cat "$fixture/packages.out" >&2; fail "package status $status, expected $expected"; }
 }
@@ -85,4 +94,8 @@ run_package 0
 grep -q '^sudo -n pacman -S --needed --noconfirm -- ' "$INSTALL_TEST_LOG" || fail 'missing noninteractive package transaction'
 ! grep -Eq -- '(-Sy|omarchy update)' "$INSTALL_TEST_LOG" || fail 'unattended package additions updated databases'
 PACKAGE_EXIT=42 run_package 42
+# Nothing missing: no transaction and no authorization request.
+: > "$INSTALL_TEST_LOG"; : > "$INSTALLED_MARK"
+bash "$package_script" > "$fixture/packages.out" 2>&1 || fail 'present requirements failed'
+[[ ! -s "$INSTALL_TEST_LOG" ]] || fail 'present requirements still ran a package transaction'
 printf '%s\n' 'PASS: unattended package readiness, authorization, transaction, and failure propagation'

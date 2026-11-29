@@ -1,0 +1,47 @@
+# Exceptions only. An application missing from this file uses its own name as
+# the command and as the package name in every package manager, on every platform.
+#
+# Tab-separated columns:
+#   app      name used in groups.txt
+#   command  program looked up on PATH; "-" when there is none (fonts, plugins)
+#   pacman   Arch package; "aur:NAME" for the AUR
+#   brew     Homebrew formula; "cask:NAME" for a cask
+#   apt      Debian/Ubuntu/Raspberry Pi OS package
+#   os       all, linux, or macos
+#
+# In any package column: "system" means the OS already provides it (check only);
+# "manual" means that package manager does not carry it, so it is reported for
+# you to install by hand.
+#
+# app	command	pacman	brew	apt	os
+zsh	zsh	zsh	system	zsh	all
+bash	bash	bash	system	bash	all
+zsh-autosuggestions	-	zsh-autosuggestions	zsh-autosuggestions	zsh-autosuggestions	all
+zsh-autocomplete	-	zsh-autocomplete	zsh-autocomplete	manual	linux
+zsh-syntax-highlighting	-	zsh-syntax-highlighting	zsh-syntax-highlighting	zsh-syntax-highlighting	macos
+ripgrep	rg	ripgrep	ripgrep	ripgrep	all
+yazi	yazi	yazi	yazi	manual	all
+neovim	nvim	neovim	neovim	neovim	all
+fd	fd	fd	fd	fd-find	all
+tree-sitter-cli	tree-sitter	tree-sitter-cli	tree-sitter-cli	tree-sitter-cli	all
+gcc	cc	gcc	system	gcc	all
+ssh	ssh	system	system	system	all
+kubectl	kubectl	kubectl	kubernetes-cli	manual	all
+terraform	terraform	terraform	hashicorp/tap/terraform	manual	all
+helm	helm	helm	helm	manual	all
+k9s	k9s	k9s	k9s	manual	all
+aws-cli	aws	aws-cli-v2	awscli	awscli	all
+github-cli	gh	github-cli	gh	gh	all
+ghostty	ghostty	ghostty	cask:ghostty	manual	all
+herdr	herdr	herdr	herdr	manual	linux
+ttf-firacode-nerd	-	ttf-firacode-nerd	cask:font-fira-code-nerd-font	manual	all
+ttf-cascadia-mono-nerd	-	ttf-cascadia-mono-nerd	ttf-cascadia-mono-nerd	manual	linux
+noto-fonts-extra	-	noto-fonts-extra	noto-fonts-extra	fonts-noto-extra	linux
+keepassxc	keepassxc	keepassxc	cask:keepassxc	keepassxc	all
+libreoffice	-	libreoffice-fresh	cask:libreoffice	libreoffice	all
+opencode	opencode	opencode	opencode	manual	linux
+tuicr	tuicr	tuicr	tuicr	manual	linux
+python-virtualenv	virtualenv	python-virtualenv	python-virtualenv	python3-virtualenv	linux
+rectangle	-	rectangle	cask:rectangle	manual	macos
+aerospace	-	aerospace	cask:nikitabobko/tap/aerospace	manual	macos
+homebrew-bash	-	system	bash	system	macos

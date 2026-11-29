@@ -1,5 +1,5 @@
 # ------------------------------------------------------------
-# Linux Zsh Plugins (pacman installed)
+# Linux Zsh Plugins (package-manager installed)
 # Loads only if packages exist
 # ------------------------------------------------------------
 
@@ -9,9 +9,20 @@
 # -----------------------------
 # zsh-autosuggestions
 # -----------------------------
-ZSH_AUTOSUGGESTIONS_FILE="/usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
+# Arch installs under /usr/share/zsh/plugins; Debian-based systems (a
+# Raspberry Pi, for example) use /usr/share/zsh-autosuggestions.
+ZSH_AUTOSUGGESTIONS_FILE=""
+for _candidate in \
+  /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh \
+  /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh; do
+  if [[ -r "$_candidate" ]]; then
+    ZSH_AUTOSUGGESTIONS_FILE="$_candidate"
+    break
+  fi
+done
+unset _candidate
 
-if [[ -r "$ZSH_AUTOSUGGESTIONS_FILE" ]]; then
+if [[ -n "$ZSH_AUTOSUGGESTIONS_FILE" ]]; then
   source "$ZSH_AUTOSUGGESTIONS_FILE"
 
   # nicer defaults

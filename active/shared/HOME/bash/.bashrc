@@ -52,6 +52,8 @@ alias lx='ls -lXBh'
 alias matrix='cmatrix -b -s -u 6'
 alias mx='chmod a+x'
 alias rmd='/bin/rm  --recursive --force --verbose '
-alias v='nvim .'
-alias vim='nvim'
-alias vimdiff='nvim -d'
+if command -v nvim >/dev/null 2>&1; then
+  alias v='nvim .'
+  alias vim='nvim'
+  alias vimdiff='nvim -d'
+fi

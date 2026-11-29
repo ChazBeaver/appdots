@@ -1,0 +1,26 @@
+# Which group owns each managed path. Tab-separated: repository path, group.
+# The longest matching path prefix wins. Every linked config, bin script, and
+# system script must match a row; tests/groups.sh fails otherwise.
+#
+# path	group
+active/shared/HOME/zsh	core
+active/shared/HOME/bash	core
+active/shared/HOME/gitconfig	core
+active/shared/.config/git	core
+active/shared/.config/starship.toml	core
+active/shared/.config/yazi	core
+active/shared/.config/ghostty	workstation
+active/linux/.config/nvim	editor
+active/linux/.config/herdr	workstation
+active/linux/.config/xdg-terminals.list	workstation
+active/macos/.config/nvim	editor
+active/macos/.config/herdr	workstation
+active/macos/.config/aerospace	workstation
+active/macos/.config/omarchy	workstation
+active/macos/library	workstation
+bin/shared	workstation
+bin/macos	workstation
+system/linux/10-default-shell.sh	core
+system/macos/00-default-shell.sh	core
+system/macos	workstation
+system/shared/20-herdr-integrations.sh	workstation

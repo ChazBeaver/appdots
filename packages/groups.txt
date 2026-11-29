@@ -1,0 +1,55 @@
+# Appdots applications, by group. One application name per line.
+# To move an application, move its line under another [group] heading.
+# Profiles (packages/profiles.txt) are lists of these groups.
+# A name that differs per package manager is translated in packages/names.tsv.
+
+[core]
+zsh
+zsh-autosuggestions
+zsh-autocomplete
+zsh-syntax-highlighting
+bash
+starship
+fzf
+eza
+bat
+tree
+jq
+yq
+git
+ripgrep
+yazi
+
+[editor]
+neovim
+fd
+tree-sitter-cli
+gcc
+
+[devops]
+kubectl
+terraform
+ssh
+helm
+k9s
+podman
+ansible
+aws-cli
+github-cli
+
+[workstation]
+ghostty
+herdr
+ttf-firacode-nerd
+ttf-cascadia-mono-nerd
+noto-fonts-extra
+keepassxc
+libreoffice
+opencode
+tuicr
+python-virtualenv
+cava
+cmatrix
+rectangle
+aerospace
+homebrew-bash

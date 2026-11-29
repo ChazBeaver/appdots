@@ -2,7 +2,10 @@
 set -euo pipefail
 IFS=$'\n\t'
 # appdots/doctor/packages.sh
-# Compare installed packages against packages/$OS/core.sh.
+# 1. Every requirement of this machine's selected groups is present
+#    (packages/groups.txt, packages/names.tsv). Works on any platform.
+# 2. Where a package manager is supported, report top-level packages that no
+#    group, Omarchy manifest, or sibling repo declares.
 #
 # Filters (linux):
 #   - Omarchy base and hardware/optional manifests (/usr/share/omarchy/install/,
@@ -22,8 +25,13 @@ ENV_FILE="${APPDOTS_ENV_FILE:-$HOME/.dotfiles-env.sh}"
 source "$APPDOTS_DIR/lib/log.sh"
 # shellcheck source=../lib/detect.sh
 source "$APPDOTS_DIR/lib/detect.sh"
+# shellcheck source=../lib/selection.sh
+source "$APPDOTS_DIR/lib/selection.sh"
+# shellcheck source=../lib/requirements.sh
+source "$APPDOTS_DIR/lib/requirements.sh"
 
 OS="$(detect_os)"
+BACKEND="$(detect_package_backend)"
 
 # Hardcoded essentials installed by pacstrap or required for any working
 # Arch-based system. These don't appear in Omarchy's manifest because Omarchy
@@ -88,47 +96,47 @@ resolve_sibling_dir() {
 }
 
 echo
-log_info "Package drift check ($OS)"
+log_info "Package drift check ($OS, backend: $BACKEND)"
 echo
 
-if [ "$OS" != "linux" ]; then
-  pkg_script="$APPDOTS_DIR/packages/macos/core.sh"
-  if [ ! -f "$pkg_script" ]; then
-    log_err "No package script at $pkg_script"
-    exit 1
-  fi
+applied_lines="$(selection_groups)" || exit 1
+applied="$(printf '%s' "$applied_lines" | tr '\n' ' ')"
+log_info "Selected groups: $applied"
+drift=0
+# shellcheck disable=SC2086
+if ! (IFS=' '; requirements_report $applied); then
+  case "$BACKEND" in
+    pacman|apt|brew) log_info "Fix: ./install.sh reinstall   (installs what the selected groups are missing). Items marked 'install it by hand' need that. Edit packages/groups.txt if one is no longer wanted." ;;
+    *) log_info "Fix: install the missing programs with this system's package manager, then rerun ./doctor.sh" ;;
+  esac
+  echo
+  drift=1
+fi
 
-  declared_formulae="$(awk '/^BREW_FORMULAE=\(/{f=1;next}/^\)/{f=0;next}f{sub(/#.*/,"");gsub(/[[:space:]]/,"");if(length($0)>0)print}' "$pkg_script" | sort -u)"
-  declared_casks="$(awk '/^BREW_CASKS=\(/{f=1;next}/^\)/{f=0;next}f{sub(/#.*/,"");gsub(/[[:space:]]/,"");if(length($0)>0)print}' "$pkg_script" | sort -u)"
-
-  installed_formulae="$(brew list --formula 2>/dev/null | sort -u)"
+if [ "$BACKEND" = brew ]; then
+  declared_formulae="$(declared_packages formula | sort -u)"
+  declared_casks="$(declared_packages cask | sort -u)"
   leaf_formulae="$(brew leaves 2>/dev/null | sort -u)"
   installed_casks="$(brew list --cask 2>/dev/null | sort -u)"
 
   extra_f="$(comm -23 <(echo "$leaf_formulae") <(echo "$declared_formulae"))"
-  missing_f="$(comm -23 <(echo "$declared_formulae") <(echo "$installed_formulae"))"
   extra_c="$(comm -23 <(echo "$installed_casks") <(echo "$declared_casks"))"
-  missing_c="$(comm -23 <(echo "$declared_casks") <(echo "$installed_casks"))"
 
-  drift=0
   [ -n "$extra_f" ]   && { log_warn "Formulae installed but not declared:";     echo "$extra_f"   | sed 's/^/  + /'; echo; drift=1; }
-  [ -n "$missing_f" ] && { log_warn "Formulae declared but not installed:";     echo "$missing_f" | sed 's/^/  - /'; echo; drift=1; }
   [ -n "$extra_c" ]   && { log_warn "Casks installed but not declared:";        echo "$extra_c"   | sed 's/^/  + /'; echo; drift=1; }
-  [ -n "$missing_c" ] && { log_warn "Casks declared but not installed:";        echo "$missing_c" | sed 's/^/  - /'; echo; drift=1; }
 
   [ "$drift" -eq 0 ] && log_ok "Package set matches declarations."
   exit "$drift"
 fi
 
-# ---- Linux branch ----
-
-pkg_script="$APPDOTS_DIR/packages/linux/core.sh"
-if [ ! -f "$pkg_script" ]; then
-  log_err "No package script at $pkg_script"
-  exit 1
+if [ "$BACKEND" != pacman ]; then
+  [ "$drift" -eq 0 ] && log_ok "Every requirement of the selected groups is present."
+  exit "$drift"
 fi
 
-appdots_declared="$(extract_packages_from_script "$pkg_script")"
+# ---- pacman: undeclared top-level packages ----
+
+appdots_declared="$( { declared_packages pacman; declared_packages aur; } | sort -u)"
 
 # Omarchy moved from a git checkout under ~/.local/share to a system package
 # under /usr/share; accept whichever manifest exists.
@@ -177,7 +185,6 @@ fi
 
 # Presence includes dependencies and packages required by other packages.
 # Keep the narrower top-level set only for detecting undeclared additions.
-installed="$(pacman -Qq 2>/dev/null | sort -u)"
 explicit_leaves="$(pacman -Qqett 2>/dev/null | sort -u)"
 
 known="$(printf '%s\n%s\n%s\n%s\n' \
@@ -185,21 +192,11 @@ known="$(printf '%s\n%s\n%s\n%s\n' \
   | sort -u | grep -v '^$')"
 
 extra="$(comm -23 <(echo "$explicit_leaves") <(echo "$known"))"
-missing="$(comm -23 <(echo "$appdots_declared") <(echo "$installed"))"
-
-drift=0
 
 if [ -n "$extra" ]; then
   log_warn "Installed but not declared anywhere known to appdots:"
   echo "$extra" | sed 's/^/  + /'
-  echo
-  drift=1
-fi
-
-if [ -n "$missing" ]; then
-  log_warn "Declared by appdots but not installed:"
-  echo "$missing" | sed 's/^/  - /'
-  log_info "Review packages/linux/core.sh; install only the packages you intend to use."
+  log_info "Add it to a group in packages/groups.txt, or remove the package."
   echo
   drift=1
 fi

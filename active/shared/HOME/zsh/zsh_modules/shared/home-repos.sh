@@ -109,13 +109,13 @@ home-status() {
   (( $# == 0 )) || { print -u2 -- 'Usage: home-status'; return 1; }
   _ad_home_repos status
 }
-_ad_register home-status git/repos home-status 'Check personal Git status; Show branch, upstream, ahead/behind counts, and file changes in installed repos without fetching.' view ht \
+_ad_register home-status git/repos home-status 'Check personal Git status; Show branch, upstream, ahead/behind counts, and file changes in installed repos without fetching.' view hs \
     'When: You want to see local work and cached remote status across repos.
 Example:
   home-status
 Result: The function reads installed repos from ~/.dotfiles-env.sh.
 It prints git status --short --branch --ahead-behind for each checkout.
-Use ht as the short alias.
+Use hs as the short alias.
 The ## line shows the branch, upstream, and available ahead/behind counts.
 Following lines list staged, unstaged, and untracked file changes.
 A branch line without file entries means the checkout is clean.
@@ -129,13 +129,13 @@ home-sync() {
   (( $# == 0 )) || { print -u2 -- 'Usage: home-sync'; return 1; }
   _ad_home_repos sync
 }
-_ad_register home-sync projects home-sync 'Sync personal repos; Run ./sync.sh in each installed checkout, continuing after failures.' run hs \
+_ad_register home-sync projects home-sync 'Sync personal repos; Run ./sync.sh in each installed checkout, continuing after failures.' run '' \
     'When: You have reviewed configuration changes and want to apply them.
 Example:
   home-sync
 Result: The function reads installed repos from ~/.dotfiles-env.sh.
 It runs ./sync.sh in each checkout, once per path, in registry order.
-Use hs as the short alias.
+It has no short alias; hs is home-status.
 Sync applies the checked-out files, including uncommitted changes.
 Each script controls its own effects, including links and desktop reloads.
 Missing checkouts or scripts are skipped; a non-executable script fails.

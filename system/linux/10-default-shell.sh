@@ -19,7 +19,7 @@ fi
 zsh_path="$(command -v zsh)"
 
 # Ensure it's listed in /etc/shells
-if ! grep -qx "$zsh_path" /etc/shells; then
+if ! grep -qxF "$zsh_path" /etc/shells; then
   if [[ "${DOTFILES_NONINTERACTIVE:-0}" == 1 ]]; then
     echo "$zsh_path" | sudo -n tee -a /etc/shells >/dev/null
   else

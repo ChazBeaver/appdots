@@ -16,7 +16,7 @@ printf 'sudo %s\n' "$*" >> "$UPDATE_TEST_LOG"
 exit 42
 EOF
 chmod +x "$fixture/bin/omarchy" "$fixture/bin/sudo"
-if UPDATE_TEST_LOG="$fixture/log" PATH="$fixture/bin:$PATH" bash "$repo/packages/linux/core.sh" > "$fixture/output" 2>&1; then
+if APPDOTS_SELECTION_FILE="$fixture/no-selection" UPDATE_TEST_LOG="$fixture/log" PATH="$fixture/bin:$PATH" bash "$repo/packages/linux/core.sh" > "$fixture/output" 2>&1; then
   echo 'FAIL: failed update allowed package installation' >&2
   exit 1
 fi
@@ -28,6 +28,11 @@ fi
 [[ "$(wc -l < "$fixture/log")" -eq 1 ]] || { echo 'FAIL: commands ran after the failed update' >&2; exit 1; }
 echo 'PASS: package installation stops after a failed full system update'
 
+# Deterministic lists: one formula and one cask, both absent.
+mkdir -p "$fixture/lists"
+printf '[base]\nfixture-formula\nfixture-cask\n' > "$fixture/lists/groups.txt"
+printf 'full = base\n' > "$fixture/lists/profiles.txt"
+printf 'fixture-formula\t-\tfixture-formula\tfixture-formula\tfixture-formula\tall\nfixture-cask\t-\tfixture-cask\tcask:fixture-cask\tfixture-cask\tall\n' > "$fixture/lists/names.tsv"
 cat > "$fixture/bin/brew" <<'EOF'
 #!/usr/bin/env bash
 case "$1" in
@@ -37,7 +42,8 @@ case "$1" in
 esac
 EOF
 chmod +x "$fixture/bin/brew"
-if PATH="$fixture/bin:$PATH" bash "$repo/packages/macos/core.sh" > "$fixture/macos-output" 2>&1; then
+if APPDOTS_PACKAGES_DIR="$fixture/lists" APPDOTS_SELECTION_FILE="$fixture/no-selection" APPDOTS_PACKAGE_BACKEND=brew \
+   PATH="$fixture/bin:$PATH" bash "$repo/packages/macos/core.sh" > "$fixture/macos-output" 2>&1; then
   echo 'FAIL: failed Homebrew installations reported success' >&2
   exit 1
 fi

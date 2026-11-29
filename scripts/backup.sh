@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 IFS=$'\n\t'
-# appdots/backup.sh
+# appdots/scripts/backup.sh
+# Runs automatically at the start of ./install.sh; can also be run by hand.
 # Back up any real (non-symlink) files that sync.sh would replace.
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")" &>/dev/null && pwd)"
-ACTIVE_DIR="$SCRIPT_DIR/active"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")/.." &>/dev/null && pwd)"
 
 # shellcheck source=lib/log.sh
 source "$SCRIPT_DIR/lib/log.sh"
@@ -13,6 +13,10 @@ source "$SCRIPT_DIR/lib/log.sh"
 source "$SCRIPT_DIR/lib/detect.sh"
 # shellcheck source=lib/backup.sh
 source "$SCRIPT_DIR/lib/backup.sh"
+# shellcheck source=lib/selection.sh
+source "$SCRIPT_DIR/lib/selection.sh"
+# shellcheck source=lib/items.sh
+source "$SCRIPT_DIR/lib/items.sh"
 
 OS="$(detect_os)"
 
@@ -35,8 +39,7 @@ echo
 log_info "Backing up dotfiles before sync..."
 echo
 
-backup_layer "$ACTIVE_DIR/shared"
-backup_layer "$ACTIVE_DIR/$OS"
+backup_selected_items "$SCRIPT_DIR" "$OS"
 
 echo
 log_ok "Backup complete. You're ready to run ./sync.sh"

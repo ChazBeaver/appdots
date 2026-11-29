@@ -3,11 +3,9 @@ set -euo pipefail
 IFS=$'\n\t'
 # appdots/sync.sh
 # Declarative symlink sync. Idempotent, safe to run repeatedly.
-# Does NOT run imperative OS mutations — see bootstrap.sh for that.
+# Does NOT run imperative OS mutations — ./install.sh does that.
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")" &>/dev/null && pwd)"
-ACTIVE_DIR="$SCRIPT_DIR/active"
-BIN_DIR="$SCRIPT_DIR/bin"
 
 # shellcheck source=lib/log.sh
 source "$SCRIPT_DIR/lib/log.sh"
@@ -17,6 +15,10 @@ source "$SCRIPT_DIR/lib/detect.sh"
 source "$SCRIPT_DIR/lib/link.sh"
 # shellcheck source=lib/env.sh
 source "$SCRIPT_DIR/lib/env.sh"
+# shellcheck source=lib/selection.sh
+source "$SCRIPT_DIR/lib/selection.sh"
+# shellcheck source=lib/items.sh
+source "$SCRIPT_DIR/lib/items.sh"
 
 OS="$(detect_os)"
 
@@ -37,15 +39,10 @@ EOF
 ensure_appdots_env "$SCRIPT_DIR"
 log_info "APP_DOTS_DIR: $APP_DOTS_DIR"
 
-# ---- Symlink sync ----
-log_step "Linking shared dotfiles..."
-install_scope "$ACTIVE_DIR/shared"
-
-log_step "Linking $OS-specific dotfiles..."
-install_scope "$ACTIVE_DIR/$OS"
-
-# ---- Bin sync ----
-install_bin_scope "$BIN_DIR" "$OS"
+# ---- Symlink sync for the groups selected on this machine ----
+# No recorded selection means the full profile. See packages/profiles.txt.
+log_step "Linking dotfiles and bin scripts..."
+sync_selected_items "$SCRIPT_DIR" "$OS"
 
 echo
 log_ok "Sync complete."

@@ -17,8 +17,8 @@ set -euo pipefail
 # wants to upgrade one; review it, then upgrade by hand (README → "Herdr agent
 # integrations").
 #
-# bootstrap.sh runs a temp copy of this file, so the repo is located through
-# APP_DOTS_DIR (exported by bootstrap) rather than relative to the script.
+# The install steps run a temp copy of this file, so the repo is located through
+# APP_DOTS_DIR (exported by scripts/install-steps.sh) rather than relative to the script.
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-${(%):-%N}}")" &>/dev/null && pwd)"
 APPDOTS_DIR="${APP_DOTS_DIR:-$(cd -- "$SCRIPT_DIR/../.." &>/dev/null && pwd)}"

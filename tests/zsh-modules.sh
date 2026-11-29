@@ -52,8 +52,8 @@ verify() {
   for name in "${shared_functions[@]}" "${platform_functions[@]}"; do
     _ad_fn_owned "$name" || fail "Function missing from palette: $name"
   done
-  [[ "${aliases[hp]}" == home-pull && "${aliases[ht]}" == home-status &&
-     "${aliases[hs]}" == home-sync && "${aliases[hd]}" == home-doctor &&
+  [[ "${aliases[hp]}" == home-pull && "${aliases[hs]}" == home-status &&
+     -z "${aliases[ht]:-}" && "${aliases[hd]}" == home-doctor &&
      "${aliases[rr]}" == reporoot ]] || fail 'An existing alias changed'
   [[ "${_AD_FN_SOURCE[fh]:t}" == fzf.sh ]] || fail 'History search is not owned by fzf.sh'
   [[ "${_AD_FN_SOURCE[gpp]:t}" == git-core.sh ]] || fail 'Git core commands are missing'

@@ -1,0 +1,9 @@
+# Appdots profiles. Each line: profile = group group ...
+# lite is the core applications. full is everything except devops: core, the
+# editor, and the workstation group. Any group can be added or taken away:
+#   ./install.sh add workstation      ./install.sh remove workstation
+# A group that no profile lists (devops) is an add-on: ./install.sh add devops
+# With no --profile and no earlier install, "full" is used.
+
+lite = core
+full = core editor workstation

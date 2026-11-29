@@ -7,6 +7,8 @@ IFS=$'\n\t'
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 APPDOTS_DIR="$(cd -- "$SCRIPT_DIR/.." &>/dev/null && pwd)"
 source "$APPDOTS_DIR/lib/log.sh"
+source "$APPDOTS_DIR/lib/selection.sh"
+selection_gate workstation "$(basename "$0")"
 source "$APPDOTS_DIR/lib/theme.sh"
 
 OMARCHY="${OMARCHY_PATH:-/usr/share/omarchy}"

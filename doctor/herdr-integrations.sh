@@ -5,7 +5,7 @@ set -euo pipefail
 # installed and still at the version that was reviewed. Read-only.
 #
 # Drift this catches:
-#   - a declared agent exists here but has no herdr hook       → run bootstrap
+#   - a declared agent exists here but has no herdr hook       → run ./install.sh reinstall
 #   - herdr rewrote a hook to a version nobody has read yet   → review + bump pin
 #   - herdr has a newer hook template than what is installed  → review + reinstall + bump pin
 
@@ -14,6 +14,8 @@ APPDOTS_DIR="$(cd -- "$SCRIPT_DIR/.." &>/dev/null && pwd)"
 
 # shellcheck source=../lib/log.sh
 source "$APPDOTS_DIR/lib/log.sh"
+source "$APPDOTS_DIR/lib/selection.sh"
+selection_gate workstation "$(basename "$0")"
 # shellcheck source=../lib/herdr.sh
 source "$APPDOTS_DIR/lib/herdr.sh"
 # shellcheck source=../integrations/herdr.sh
@@ -42,7 +44,7 @@ for entry in "${HERDR_INTEGRATIONS[@]}"; do
 
   case "$state" in
     "not installed")
-      log_err "$agent: herdr integration not installed. Run ./bootstrap.sh (or system/shared/20-herdr-integrations.sh)."
+      log_err "$agent: herdr integration not installed. Run ./install.sh reinstall (or system/shared/20-herdr-integrations.sh)."
       status=1
       ;;
     current)

@@ -5,8 +5,9 @@ every repo-defined shell function and alias. Examples assume the checkout
 is `~/Projects/home/appdots`, and `nvim` is your editor (substitute another
 installed editor if needed). Run only the block for your task and OS.
 
-For unattended installation, see [the installer contract](INSTALL.md).
-Use `./install.sh --check` before `./install.sh --non-interactive`.
+To install, run `./install.sh full` or `./install.sh lite` (`./install.sh list`
+shows the menu); see [INSTALL.md](INSTALL.md). For an unattended run, use
+`./install.sh check` and then add `--non-interactive`.
 
 ## Install, update, and diagnose
 
@@ -15,7 +16,7 @@ remote URL, then:
 
 ```bash
 cd ~/Projects/home/appdots
-./bootstrap.sh
+./install.sh full        # or: ./install.sh lite
 ./doctor.sh
 ```
 
@@ -36,9 +37,9 @@ source ~/.dotfiles-env.sh
 
 `sync.sh` updates links and the environment file; it does not install missing
 packages or apply system settings. It replaces conflicting real files and
-wrong links. Before introducing new managed paths, run `./backup.sh` and
-inspect its output. The legacy bootstrap, backup, sync, and doctor scripts
-take no arguments and have no dry-run or help mode; `./bootstrap.sh --help` would still run bootstrap.
+wrong links. Before introducing new managed paths, run `bash scripts/backup.sh` and
+inspect its output. The backup, sync, and doctor scripts take no arguments and
+have no dry-run or help mode; `./install.sh` with no arguments prints help.
 
 Run the aggregate doctor or any check individually:
 
@@ -46,14 +47,15 @@ Run the aggregate doctor or any check individually:
 | --- | --- |
 | `./doctor.sh` | Every `doctor/*.sh`; success ends with `All checks passed.` |
 | `bash doctor/default-shell.sh` | Account login shell. |
-| `bash doctor/symlinks.sh` | Shared and OS-specific configuration links. |
-| `bash doctor/packages.sh` | Declared versus installed packages. |
+| `bash doctor/symlinks.sh` | Configuration links of the selected groups; leftover links of unselected groups. |
+| `bash doctor/packages.sh` | Programs the selected groups need; undeclared top-level packages. |
 | `bash doctor/herdr-integrations.sh` | Installed agent hooks versus reviewed versions. |
 | `bash doctor/omarchy-vendored.sh` | Render every Mac palette for Ghostty/Neovim; on Linux also detect missing counterparts. Does not compare colors byte for byte. |
 
-Treat nonzero doctor status as a finding to investigate. Missing packages
-mean a declaration is unmet, not necessarily that normal desktop use is
-broken. Presence checks include packages installed as dependencies; extra
+Treat nonzero doctor status as a finding to investigate. A missing program
+means a selected group's requirement is unmet, not necessarily that normal
+desktop use is broken. A requirement is met when its command is on `PATH`,
+however it was installed; extra
 package checks use the narrower top-level package set and filter Omarchy and
 Hyprdots ownership. Review the declared intent before installing anything.
 
@@ -67,8 +69,10 @@ The runner discovers `tests/*.sh`, runs each script separately, continues
 after failures, and returns nonzero if any suite fails. For a focused check,
 run a suite directly, for example `bash tests/packages.sh`.
 
-The package suite checks Linux ownership/presence and Homebrew non-leaf
-formulae using stub package managers. The theme suite checks missing coverage,
+The package suite checks requirement presence, ownership, add-on groups, and
+report-only platforms using stub package managers. `bash tests/groups.sh`
+checks the shipped lists, selection rules, and group-aware sync, backup, and
+doctor in a fixture home. The theme suite checks missing coverage,
 intentional palette differences, failed rendering, and operation without Omarchy.
 The Git suites exercise local branches, merges, cleanup, searchable help, and
 bulk repository failures in disposable repositories and worktrees.
@@ -87,7 +91,7 @@ session; it needs Python 3.11+ for TOML parsing.
 
 ```bash
 cd ~/Projects/home/appdots
-./backup.sh
+bash scripts/backup.sh
 ```
 
 This **moves** conflicting real HOME and `.config` items to adjacent `.bak`
@@ -113,13 +117,19 @@ before syncing if they should become permanent.
 ## Packages and system settings
 
 Run package installers with Bash, not `source`; they perform installations
-immediately. Edit the arrays in the relevant `core.sh` to persist package
-intent. Each command below is an independent operation from the repo root.
+immediately. To persist package intent, edit `packages/groups.txt` (one
+application name per line under its `[group]`); add a `packages/names.tsv` row
+only when a command or package name differs from the application name. The
+`core.sh` scripts hold install mechanics, not lists. They install the missing
+requirements of the groups selected on this machine (`./install.sh --list`
+shows the menu; [INSTALL.md](INSTALL.md) explains profiles and add-ons). Each
+command below is an independent operation from the repo root.
 
 | Platform | Example | Effect/prerequisite |
 | --- | --- | --- |
-| Arch Linux | `bash packages/linux/core.sh` | Install declared packages; bootstraps yay only when the AUR list is nonempty and yay is absent. Requires sudo and network. |
-| macOS | `bash packages/macos/core.sh` | Install/update Homebrew and declared formulae/casks; inspect individual failures even if the script completes. |
+| Debian, Ubuntu, Raspberry Pi OS | `bash packages/linux/apt.sh` | Install the selected groups' missing apt packages one at a time; reports applications apt does not carry. Requires sudo and network. |
+| Arch Linux | `bash packages/linux/core.sh` | Install the selected groups' missing packages; bootstraps yay only when the AUR list is nonempty and yay is absent. Requires sudo and network. |
+| macOS | `bash packages/macos/core.sh` | Install/update Homebrew and the selected groups' missing formulae/casks; inspect individual failures even if the script completes. |
 | Linux | `bash system/linux/10-default-shell.sh` | Select installed Zsh with `chsh`; may update `/etc/shells` via sudo. Log out/in afterward. |
 | macOS | `bash system/macos/00-default-shell.sh` | Set the account shell to installed Zsh. |
 | Both | `APP_DOTS_DIR="$PWD" bash system/shared/20-herdr-integrations.sh` | Install missing integrations for installed agents; requires Herdr. |
@@ -167,7 +177,7 @@ before removing anything.
 
 All other macOS system scripts have independent examples and effects in
 [system/macos/README.md](system/macos/README.md). Choose those scripts to
-repair a specific setting without rerunning the whole bootstrap.
+repair a specific setting without rerunning the whole install.
 
 For Herdr integrations, inspect status, read the hook file at the path it
 prints, install the chosen agent's hook, update its reviewed version in
@@ -367,7 +377,7 @@ run the affected repository's own sync/install script and doctor as needed.
 Inspect the registered repositories before updating them:
 
 ```zsh
-home-status      # or ht
+home-status      # or hs
 ```
 
 Each report uses `git status --short --branch --ahead-behind`: the `##` line
@@ -382,7 +392,7 @@ stopping later reports. The summary counts reports, failures, and skips.
 To apply configuration or check the installed machine across registered repos:
 
 ```zsh
-home-sync        # or hs: run each available ./sync.sh
+home-sync        # run each available ./sync.sh (no short alias)
 home-doctor      # or hd: run each available ./doctor.sh
 ```
 
@@ -399,9 +409,9 @@ configs, hyprdots reconciles configuration/themes/plugins and may reload the
 desktop, and agentdots updates installed skills and global instructions.
 Doctor runs the repositories' existing read-only diagnostics and reports
 drift. These helpers do not pull, invoke `sudo` themselves, or substitute
-`install.sh`/`bootstrap.sh` for missing scripts. Wikinotes currently has
-neither script and is skipped by both helpers; run its installer separately
-when its registration needs repair. All helpers require explicit invocation.
+`install.sh` for missing scripts. A repository without `sync.sh` (Wikinotes,
+the theme vault) is skipped by the sync helper; run its `./install.sh` when
+its registration needs repair. All helpers require explicit invocation.
 
 ## Git guard and application shortcuts
 

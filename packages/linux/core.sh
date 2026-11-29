@@ -2,44 +2,36 @@
 set -euo pipefail
 IFS=$'\n\t'
 # appdots/packages/linux/core.sh
-# Cross-platform apps + their Linux install mechanics.
-# Environment-specific packages (ddcutil, wev, GTK themes, etc.) live in hyprdots.
+# Arch/Omarchy install mechanics. The package lists are data, not code:
+#   packages/groups.txt   which applications belong to which group
+#   packages/names.tsv    package names that differ from the application name
+# Only requirements of this machine's selected groups that are not already
+# present are installed. Environment-specific desktop packages live in hyprdots.
 
-PACMAN_PKGS=(
-  # --- Shell / CLI ---
-  starship
-  zsh
-  zsh-autosuggestions
-  zsh-autocomplete
-  keepassxc
-  yazi
-  yq
-  python-virtualenv
-  tuicr
-  opencode
+repo_dir="${APP_DOTS_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}"
+source "$repo_dir/lib/log.sh"
+source "$repo_dir/lib/detect.sh"
+source "$repo_dir/lib/selection.sh"
+source "$repo_dir/lib/requirements.sh"
 
-  # --- Fonts ---
-  ttf-firacode-nerd
-  ttf-cascadia-mono-nerd
-  noto-fonts-extra
+# Resolve into variables first so a failure stops here instead of looking
+# like "nothing to install".
+group_lines="$(selection_groups)" || exit 2
+selected_groups=()
+while IFS= read -r selected_group; do
+  selected_groups+=("$selected_group")
+done <<< "$group_lines"
 
-  # --- Productivity ---
-  libreoffice-fresh
-
-  # --- Eye candy / TUI toys ---
-  cava
-  cmatrix
-
-  # --- Terminals ---
-  ghostty
-  herdr
-
-  # Neovim uses native editing and syntax plugins; no LSP/formatter packages.
-)
-
-AUR_PKGS=(
-  # No Appdots AUR packages; Hyprdots owns desktop plugin requirements.
-)
+pacman_lines="$(packages_to_install pacman "${selected_groups[@]}")" || { log_err 'Could not resolve the package lists.'; exit 1; }
+aur_lines="$(packages_to_install aur "${selected_groups[@]}")" || { log_err 'Could not resolve the package lists.'; exit 1; }
+PACMAN_PKGS=()
+while IFS= read -r package_name; do
+  [[ -z "$package_name" ]] || PACMAN_PKGS+=("$package_name")
+done <<< "$pacman_lines"
+AUR_PKGS=()
+while IFS= read -r package_name; do
+  [[ -z "$package_name" ]] || AUR_PKGS+=("$package_name")
+done <<< "$aur_lines"
 
 failures=()
 
@@ -51,24 +43,27 @@ esac
 [[ $# -le 1 ]] || exit 2
 
 if [[ "${DOTFILES_NONINTERACTIVE:-0}" == 1 || "$check_only" == true ]]; then
-  repo_dir="${APP_DOTS_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}"
-  source "$repo_dir/lib/log.sh"
   source "$repo_dir/lib/unattended.sh"
   command -v pacman >/dev/null || { log_err 'Arch Linux with pacman is required.'; exit 4; }
   unattended_linux_ready
-  sudo -n -l -- "$(command -v pacman)" -S --needed --noconfirm -- "${PACMAN_PKGS[@]}" >/dev/null || {
-    log_err 'Authorize unattended pacman installation before running this installer.'; exit 4;
-  }
+  if (( ${#PACMAN_PKGS[@]} )); then
+    sudo -n -l -- "$(command -v pacman)" -S --needed --noconfirm -- "${PACMAN_PKGS[@]}" >/dev/null || {
+      log_err 'Authorize unattended pacman installation before running this installer.'; exit 4;
+    }
+  fi
   if (( ${#AUR_PKGS[@]} )); then
     command -v yay >/dev/null || { log_err 'Install yay before unattended installation.'; exit 4; }
   fi
   [[ "$check_only" != true ]] || exit 0
   # Use the existing sync databases. Never refresh them without a full upgrade.
-  sudo -n pacman -S --needed --noconfirm -- "${PACMAN_PKGS[@]}"
+  if (( ${#PACMAN_PKGS[@]} )); then
+    sudo -n pacman -S --needed --noconfirm -- "${PACMAN_PKGS[@]}"
+  fi
   if (( ${#AUR_PKGS[@]} )); then
     yay -S --needed --noconfirm --sudoflags=-n --nosudoloop -- "${AUR_PKGS[@]}"
   fi
-  for pkg in "${PACMAN_PKGS[@]}" "${AUR_PKGS[@]}"; do pacman -Q "$pkg" >/dev/null; done
+  hash -r
+  requirements_report "${selected_groups[@]}" || { log_err 'Requirements are still missing after installation.'; exit 1; }
   exit 0
 fi
 
@@ -118,7 +113,8 @@ else
 fi
 
 echo "==> Installing PACMAN packages"
-for pkg in "${PACMAN_PKGS[@]}"; do
+(( ${#PACMAN_PKGS[@]} )) || echo "  ✓ Nothing to install"
+for pkg in ${PACMAN_PKGS[@]+"${PACMAN_PKGS[@]}"}; do
   if is_installed "$pkg"; then
     echo "  ✓ Already installed: $pkg"
   else

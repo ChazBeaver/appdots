@@ -2,38 +2,44 @@
 set -euo pipefail
 IFS=$'\n\t'
 # appdots/packages/macos/core.sh
-# Cross-platform apps installed via Homebrew.
+# Homebrew install mechanics. The package lists are data, not code:
+#   packages/groups.txt   which applications belong to which group
+#   packages/names.tsv    formula/cask names that differ from the application name
+# Only requirements of this machine's selected groups that are not already
+# present are installed. Written for the system Bash 3.2.
 
-BREW_FORMULAE=(
-  # --- Shell / CLI (the zsh modules and bin/ scripts assume these exist) ---
-  bash # 4+ for the vendored omarchy-theme-color used by bin/macos/theme.sh
-  starship
-  zsh-autosuggestions
-  zsh-syntax-highlighting
-  fzf   # theme pick, fe/fda/fcd, herdr-fzf
-  jq    # herdr-workspace, herdr-fzf (Omarchy's base manifest covers this on Linux)
-  bat   # fzf previews
-  tree  # fzf previews
-  neovim
-  yazi
-  yq
-  ripgrep
+repo_dir="${APP_DOTS_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}"
+source "$repo_dir/lib/log.sh"
+source "$repo_dir/lib/detect.sh"
+source "$repo_dir/lib/selection.sh"
+source "$repo_dir/lib/requirements.sh"
 
-  # --- Eye candy / TUI toys ---
-  cava
-  cmatrix
+group_lines="$(selection_groups)" || exit 2
+selected_groups="$(printf '%s' "$group_lines" | tr '\n' ' ')"
 
-  # Neovim uses native editing and syntax plugins; no LSP/formatter packages.
-)
-
-BREW_CASKS=(
-  ghostty    # config in active/shared/.config/ghostty
-  rectangle  # plist in active/macos/library/Preferences
-  keepassxc
-  nikitabobko/tap/aerospace # tiling WM, config in active/macos/.config/aerospace
-  libreoffice
-  font-fira-code-nerd-font
-)
+# Resolve into variables first so a failure stops here instead of looking
+# like "nothing to install".
+load_package_lists() {
+  local old_ifs="$IFS" name formula_lines cask_lines
+  BREW_FORMULAE=()
+  BREW_CASKS=()
+  IFS=' '
+  # shellcheck disable=SC2086
+  set -- $selected_groups
+  IFS="$old_ifs"
+  formula_lines="$(packages_to_install formula "$@")" || { log_err 'Could not resolve the package lists.'; exit 1; }
+  cask_lines="$(packages_to_install cask "$@")" || { log_err 'Could not resolve the package lists.'; exit 1; }
+  while IFS= read -r name; do
+    [[ -z "$name" ]] || BREW_FORMULAE+=("$name")
+  done <<EOF_FORMULAE
+$formula_lines
+EOF_FORMULAE
+  while IFS= read -r name; do
+    [[ -z "$name" ]] || BREW_CASKS+=("$name")
+  done <<EOF_CASKS
+$cask_lines
+EOF_CASKS
+}
 
 failures=()
 
@@ -44,8 +50,6 @@ case "${1:-}" in
 esac
 [[ $# -le 1 ]] || exit 2
 if [[ "${DOTFILES_NONINTERACTIVE:-0}" == 1 || "$check_only" == true ]]; then
-  repo_dir="${APP_DOTS_DIR:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)}"
-  source "$repo_dir/lib/log.sh"
   command -v brew >/dev/null || { log_err 'Install Homebrew before unattended installation.'; exit 4; }
   # Cask installers can need privileges; test from the detached installer context.
   sudo -n true </dev/null || { log_err 'Unattended Homebrew casks require non-interactive sudo authorization.'; exit 4; }
@@ -83,9 +87,12 @@ echo
 echo "==> Updating Homebrew"
 brew update
 
+# Resolve the lists only now: presence checks need a working Homebrew.
+load_package_lists
+
 echo
 echo "==> Installing Brew formulae"
-for pkg in "${BREW_FORMULAE[@]}"; do
+for pkg in ${BREW_FORMULAE[@]+"${BREW_FORMULAE[@]}"}; do
   if is_formula_installed "$pkg"; then
     echo "  ✓ Already installed: $pkg"
   else
@@ -99,7 +106,7 @@ done
 
 echo
 echo "==> Installing Brew casks"
-for pkg in "${BREW_CASKS[@]}"; do
+for pkg in ${BREW_CASKS[@]+"${BREW_CASKS[@]}"}; do
   if is_cask_installed "$pkg"; then
     echo "  ✓ Already installed: $pkg"
   else

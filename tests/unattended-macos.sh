@@ -6,6 +6,12 @@ fixture="$(mktemp -d)"
 trap 'rm -rf -- "$fixture"' EXIT
 mkdir "$fixture/bin"
 export MAC_INSTALL_TRACE="$fixture/trace" DOTFILES_NONINTERACTIVE=1
+# Deterministic lists: one formula and one cask, both absent.
+mkdir -p "$fixture/lists"
+printf '[base]\nfixture-formula\nfixture-cask\n' > "$fixture/lists/groups.txt"
+printf 'full = base\n' > "$fixture/lists/profiles.txt"
+printf 'fixture-formula\t-\tfixture-formula\tfixture-formula\tfixture-formula\tall\nfixture-cask\t-\tfixture-cask\tcask:fixture-cask\tfixture-cask\tall\n' > "$fixture/lists/names.tsv"
+export APPDOTS_PACKAGES_DIR="$fixture/lists" APPDOTS_SELECTION_FILE="$fixture/no-selection" APPDOTS_PACKAGE_BACKEND=brew
 cat > "$fixture/bin/sudo" <<'EOF'
 #!/usr/bin/env bash
 [[ "$1" == -n ]] || exit 99
@@ -35,7 +41,8 @@ run_package 0 --check
 DENY_SUDO=1 run_package 4
 [[ ! -s "$MAC_INSTALL_TRACE" ]]
 run_package 0
-grep -q '^install --cask ' "$MAC_INSTALL_TRACE"
+grep -q '^install fixture-formula$' "$MAC_INSTALL_TRACE"
+grep -q '^install --cask fixture-cask$' "$MAC_INSTALL_TRACE"
 PACKAGE_EXIT=42 run_package 1
 UPDATE_EXIT=42 run_package 42
 [[ "$(cat "$MAC_INSTALL_TRACE")" == update ]]

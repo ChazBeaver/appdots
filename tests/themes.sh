@@ -12,7 +12,9 @@ mac="$app/active/macos/.config/omarchy"
 mkdir -p "$app/doctor" "$app/lib" "$app/bin/macos" "$mac/themes/example" "$mac/themed" \
   "$fixture/omarchy/themes/example" "$fixture/linux-themes" "$fixture/rendered"
 cp "$REPO_DIR/doctor/omarchy-vendored.sh" "$app/doctor/"
-cp "$REPO_DIR/lib/"{log,theme}.sh "$app/lib/"
+cp "$REPO_DIR/lib/"{log,theme,selection}.sh "$app/lib/"
+# The check belongs to the workstation group; use the shipped lists and no machine record.
+export APPDOTS_PACKAGES_DIR="$REPO_DIR/packages" APPDOTS_SELECTION_FILE="$fixture/no-selection"
 cp "$REPO_DIR/bin/macos/omarchy-theme-color.sh" "$app/bin/macos/"
 cp "$REPO_DIR/active/macos/.config/omarchy/themed/"*.tpl "$mac/themed/"
 cp "$REPO_DIR/active/macos/.config/omarchy/themes/catppuccin/colors.toml" "$mac/themes/example/"

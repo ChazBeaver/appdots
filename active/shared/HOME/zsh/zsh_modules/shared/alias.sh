@@ -22,9 +22,12 @@ alias 666='chmod -R 666'
 alias 755='chmod -R 755'
 alias 777='chmod -R 777'
 # Applications
-alias v='nvim .'
-alias vim='nvim'
-alias vimdiff='nvim -d'
+# Neovim belongs to the editor group; without it vim and vimdiff stay as installed.
+if command -v nvim >/dev/null 2>&1; then
+  alias v='nvim .'
+  alias vim='nvim'
+  alias vimdiff='nvim -d'
+fi
 alias tree='tree -C'
 # alias fzf='fzf --layout=reverse --height=80%'
 alias k='kubectl'
@@ -32,6 +35,5 @@ alias hr='herdr'
 # Personal
 alias rr='reporoot'
 alias hp='home-pull'
-alias ht='home-status'
-alias hs='home-sync'
+alias hs='home-status'
 alias hd='home-doctor'

@@ -9,7 +9,8 @@
   ui = true
 [core]
   autocrlf = input
-  editor = nvim
+  # Neovim when installed (the editor group); otherwise $VISUAL, $EDITOR, or vi.
+  editor = "f() { if command -v nvim >/dev/null 2>&1; then nvim \"$@\"; else ${VISUAL:-${EDITOR:-vi}} \"$@\"; fi; }; f"
 	hooksPath = ~/.config/git/hooks
   # excludesfile = ~/.gitignore_home  <-- Define the ingore file to be referenced
   # excludesfile = ~/.gitignore_work  <-- Define the ingore file to be referenced

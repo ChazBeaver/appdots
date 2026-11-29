@@ -22,8 +22,37 @@ repairs, installed helpers, shell functions, aliases, and their prerequisites.
 
 ---
 
-For automated new-machine setup, use [`install.sh --non-interactive`](INSTALL.md).
-The contract documents prerequisite checks, private logs, failures, and recovery.
+[INSTALL.md](INSTALL.md) is the full installer reference: profiles, package
+managers, the unattended `--non-interactive` form, private logs, failures, and
+recovery.
+
+## 🧩 Groups, profiles, and add-ons
+
+Every application and config belongs to a group, and a machine installs a
+profile (a list of groups) plus any add-on groups you ask for.
+
+| Group | What it is | Part of |
+|:------|:-----------|:--------|
+| `core` | Zsh, Starship, fzf, eza, bat, tree, jq, yq, Git, ripgrep, Yazi, and their configs | `lite`, `full` |
+| `editor` | Neovim, its build tools, and the Neovim config | `full` |
+| `workstation` | Ghostty, Herdr, fonts, KeePassXC, LibreOffice, agents, toys, macOS apps and defaults | `full` |
+| `devops` | kubectl, Terraform, Helm, k9s, Podman, Ansible, AWS CLI, GitHub CLI, ssh | add-on only |
+
+```bash
+./install.sh list           # show the menu
+./install.sh lite           # shell essentials (headless box, Raspberry Pi)
+./install.sh full           # the workstation install
+./install.sh add devops     # add a group at any time
+```
+
+Add `--non-interactive` for the unattended run Setupdots uses.
+
+To change what a group contains, edit `packages/groups.txt`: it is a plain
+list of names, and moving an application to another group is moving one line.
+`packages/profiles.txt` lists the groups in each profile. Packages install
+with pacman, apt, or Homebrew; Omarchy is not required. Anything a package
+manager does not carry is listed for you to install by hand. See
+[INSTALL.md](INSTALL.md) for the details.
 
 ## 🚀 Quick Start
 
@@ -33,14 +62,21 @@ The contract documents prerequisite checks, private logs, failures, and recovery
 mkdir -p ~/Projects/home
 git clone <repo-url> ~/Projects/home/appdots
 cd ~/Projects/home/appdots
-./bootstrap.sh
+./install.sh full        # or: ./install.sh lite
 ```
 
-`bootstrap.sh` runs in order:
+There are three commands: `./install.sh` (install or change what is
+installed), `./sync.sh` (re-link after a `git pull` or an edit), and
+`./doctor.sh` (read-only health check).
+
+`install.sh` records the profile, then runs these steps and `doctor.sh`:
 1. **Backup** — renames any conflicting real files to `.bak`
-2. **Packages** — installs declared packages via `pacman`/`yay` (Linux) or `brew` (macOS)
-3. **System tweaks** — applies OS-level settings from `system/<os>/`
-4. **Sync** — symlinks all configs into place
+2. **Packages** — installs the selected groups' missing programs via `pacman`/`yay` or `apt` (Linux) or `brew` (macOS)
+3. **System tweaks** — applies the selected groups' OS-level settings from `system/<os>/`
+4. **Sync** — symlinks the selected groups' configs into place
+
+Bootstrap installs the machine's recorded selection, which is the `full`
+profile unless `./install.sh` recorded another.
 
 ### After a git pull
 
@@ -55,7 +91,7 @@ Idempotent — safe to run as many times as you like.
 ## 🗂 Backup Before Sync
 
 ```bash
-./backup.sh
+bash scripts/backup.sh
 ```
 
 Renames any real (non-symlink) files that sync would replace, appending `.bak`. Run this manually before your first sync on a machine with existing configs.
@@ -74,9 +110,11 @@ See [the manual](MANUAL.md#install-update-and-diagnose) for individual suites.
 
 Runs five checks:
 
-- **`doctor/default-shell.sh`** — verifies the account login shell is the installed zsh and directs shell drift to `./bootstrap.sh`
-- **`doctor/symlinks.sh`** — verifies every symlink exists and points correctly
-- **`doctor/packages.sh`** — checks declarations against all installed packages, and checks undeclared top-level packages separately. Omarchy base/hardware manifests and Hyprdots package/plugin declarations establish ownership.
+Every check follows the groups selected on this machine; a check that belongs to an unselected group reports that it was skipped.
+
+- **`doctor/default-shell.sh`** — verifies the account login shell is the installed zsh and names the fix (`./install.sh reinstall`, or `chsh` where packages are not installed for you)
+- **`doctor/symlinks.sh`** — verifies every symlink of the selected groups exists and points correctly, and that no link remains for an unselected group
+- **`doctor/packages.sh`** — checks that every program the selected groups need is present, and separately reports undeclared top-level packages. Omarchy base/hardware manifests and Hyprdots package/plugin declarations establish ownership.
 - **`doctor/herdr-integrations.sh`** — verifies each Herdr agent integration declared in `integrations/herdr.sh` is installed and still at the reviewed version (see [Herdr agent integrations](#-herdr-agent-integrations))
 - **`doctor/omarchy-vendored.sh`** — verifies every stored Mac palette renders for Ghostty and Neovim; on Linux, also checks that every installed Linux palette has a Mac counterpart
 
@@ -188,10 +226,10 @@ palettes on a Mac without Omarchy installed.
 
 ### system/
 
-One-time OS mutation scripts run by `bootstrap.sh` in alphabetical order,
+OS mutation scripts run by `./install.sh` in alphabetical order,
 `system/shared/` first and then `system/<os>/`. They are never run by
 `sync.sh`. The scripts are idempotent and safe to re-run, but are only
-necessary when bootstrapping a machine. Bootstrap runs a temp copy of each
+necessary when installing a machine. The installer runs a temp copy of each
 script, so scripts that need the repo use the exported `APP_DOTS_DIR`.
 
 | Path | Purpose |
@@ -246,7 +284,7 @@ herdr integration install codex
 herdr integration install opencode
 ```
 
-### Why this is a bootstrap script, not a symlinked config
+### Why this is an install script, not a symlinked config
 
 - Herdr **generates** the hook files and stamps each with a
   `HERDR_INTEGRATION_VERSION`. Reinstalling or upgrading overwrites them, so
@@ -263,7 +301,7 @@ agents and the hook version that was last read and approved.
 | Piece | Behaviour |
 |:------|:----------|
 | `integrations/herdr.sh` | Declares `agent=version` pairs. The version is the reviewed pin. |
-| `system/shared/20-herdr-integrations.sh` | Run by `bootstrap.sh`. Installs integrations that are **missing** for agents on `PATH`. Never rewrites an existing hook. Skips agents not installed yet. |
+| `system/shared/20-herdr-integrations.sh` | Run by `./install.sh`. Installs integrations that are **missing** for agents on `PATH`. Never rewrites an existing hook. Skips agents not installed yet. |
 | `doctor/herdr-integrations.sh` | Fails when a declared agent has no hook, when the installed version differs from the pin, or when herdr reports it has a newer hook than the one installed. |
 
 ### Why the pin matters
@@ -286,7 +324,7 @@ When `./doctor.sh` reports a version mismatch or that herdr wants to upgrade:
 
 ### Installing an agent later
 
-If Claude Code or Codex was not on the machine when `bootstrap.sh` ran, the
+If Claude Code or Codex was not on the machine when `./install.sh` ran, the
 integration is skipped. After installing the agent, run the system script directly:
 
 ```bash
@@ -297,8 +335,8 @@ integration is skipped. After installing the agent, run the system script direct
 
 ## 🔧 Environment
 
-`bootstrap.sh` creates or repairs `APP_DOTS_DIR` and the `appdots` alias in
-`~/.dotfiles-env.sh` before any bootstrap stage runs. `sync.sh` converges the
+`./install.sh` creates or repairs `APP_DOTS_DIR` and the `appdots` alias in
+`~/.dotfiles-env.sh` before any install step runs. `sync.sh` converges the
 same file on later runs. This file is shared with hyprdots so both repos can
 filter each other's package declarations from drift reports. Each personal
 repo's installer registers its checkout with an exported `*_DIR` path here;
@@ -390,7 +428,7 @@ stash changes, rebase commits, or run installers/sync scripts. See
 [manual repository updates](MANUAL.md#update-installed-repositories) for use
 and recovery, or find it with `fn home-pull` / `gfn home-pull`.
 
-After reviewing configuration changes, use `home-sync` (`hs`) to run each
+After reviewing configuration changes, use `home-sync` to run each
 installed repository's `./sync.sh`. Use `home-doctor` (`hd`) to run each
 repository's `./doctor.sh` and check the installed machine. Both use the same
 registry as `home-pull`, run from each repository root in registry order,
@@ -400,7 +438,7 @@ Sync applies checked-out files, including uncommitted changes, and can reload
 the desktop. These helpers do not pull or substitute installers for missing
 scripts. Find them with `fn home-sync` / `fn home-doctor`.
 
-Use `home-status` (`ht`) to inspect all registered checkouts without fetching.
+Use `home-status` (`hs`) to inspect all registered checkouts without fetching.
 It prints each branch and upstream, cached ahead/behind counts, and staged,
 unstaged, and untracked file changes. Dirty and detached checkouts are valid
 reports; unreadable/broken repositories count as failures, and later repos
@@ -431,17 +469,27 @@ appdots/
 │   ├── backup.sh        # Backup helpers
 │   ├── detect.sh        # OS detection
 │   ├── herdr.sh         # Herdr integration status parsing
+│   ├── items.sh         # Every linked item and its owning group
 │   ├── link.sh          # Symlink creation logic
-│   └── log.sh           # Emoji logging helpers
+│   ├── log.sh           # Emoji logging helpers
+│   ├── requirements.sh  # What each group needs on this package manager
+│   └── selection.sh     # Groups, profiles, and this machine's selection
 ├── packages/
-│   ├── linux/core.sh    # Declared pacman / AUR packages
-│   └── macos/core.sh    # Declared Homebrew formulae and casks
+│   ├── groups.txt       # Applications by group (edit this list)
+│   ├── profiles.txt     # Profiles as lists of groups
+│   ├── names.tsv        # Command/package names that differ from the app name
+│   ├── paths.tsv        # Which group owns each managed path
+│   ├── linux/core.sh    # pacman / AUR install mechanics
+│   ├── linux/apt.sh     # apt install mechanics (Debian, Ubuntu, Raspberry Pi OS)
+│   └── macos/core.sh    # Homebrew install mechanics
 ├── system/
 │   ├── shared/          # One-time setup scripts for all platforms
 │   ├── linux/           # One-time Linux setup scripts
 │   └── macos/           # One-time macOS setup scripts
-├── backup.sh            # Back up before sync
-├── bootstrap.sh         # Cold-boot: backup + packages + system + sync
+├── scripts/
+│   ├── install-steps.sh # The steps behind install.sh: backup + packages + system + sync
+│   └── backup.sh        # Move conflicting real files aside (run by the install steps)
+├── install.sh           # Install a profile, add or remove groups
 ├── doctor.sh            # Run all diagnostics
 ├── test.sh              # Run all isolated regression suites
 └── sync.sh              # Symlink sync (run after git pull)
@@ -451,7 +499,7 @@ appdots/
 
 ## 🔄 Relationship with Hyprdots
 
-`appdots` and `hyprdots` are sibling repos. Both write their install path to `~/.dotfiles-env.sh` so each repo's `doctor/packages.sh` can filter out the other's declared packages from drift reports, preventing false positives.
+`appdots` and `hyprdots` are sibling repos. Both write their install path to `~/.dotfiles-env.sh` so each repo's `doctor/packages.sh` can filter out the other's declared packages from drift reports, preventing false positives. Hyprdots reads Appdots' declarations through `./install.sh --list`. Cross-platform command-line tools, including the `devops` group, belong here; Omarchy desktop packages belong in hyprdots.
 
 Both repos share the same `lib/` architecture and shell conventions.
 
