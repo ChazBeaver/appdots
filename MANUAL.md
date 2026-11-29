@@ -438,7 +438,11 @@ renamed files two ways:
   `patterns/filenames/*.txt` (`.env`, private SSH keys, `*.tfstate`,
   `.kube/config`, `*.kdbx`, `.netrc`, shell history). Safe look-alikes such as
   `.env.example`, `*.pub`, and `*.pem` certificates are not blocked.
-- **By content:** token shapes listed in `patterns/active/*.txt` (GitHub,
+- **By author:** a commit whose author or committer e-mail matches a content
+  pattern, such as a personal Gmail address, is refused.
+- **By content:** personal details (any `@gmail.com` address, or an absolute
+  home path that names you; write `$HOME` instead) and
+  token shapes listed in `patterns/active/*.txt` (GitHub,
   GitLab, AWS, AI providers, Slack, Stripe, Vault, Terraform Cloud, Docker Hub,
   Tailscale, private keys, kubeconfig client keys).
 

@@ -3,6 +3,7 @@ emulate -L zsh
 
 # Global commit guard. Git runs this for every repository on the machine
 # (core.hooksPath in the managed .gitconfig), before each commit.
+#   0. Block a commit whose author or committer e-mail looks personal
 #   1. Block staged files whose NAME looks sensitive  (patterns/filenames/*.txt)
 #   2. Block staged files whose CONTENT looks like a secret (patterns/active/*.txt)
 #   3. Run the repository's own pre-commit hook, if it has one
@@ -30,6 +31,17 @@ if (( ${#name_files} )); then
   name_patterns=("${(@f)$(read_patterns $name_files)}")
   name_patterns=(${(M)name_patterns:#?*})
 fi
+
+# ---------- 0. the commit's own author and committer ----------
+# A commit records a name and an e-mail address; those are published too.
+identity="$(git var GIT_AUTHOR_IDENT 2>/dev/null) $(git var GIT_COMMITTER_IDENT 2>/dev/null)"
+for p in $patterns; do
+  if print -r -- "$identity" | grep -Eq -- "$p"; then
+    echo "Blocked: this commit's author or committer matches  /$p/"
+    echo "Set a public-safe identity first, for example: git config user.email chaz@email.com"
+    exit 1
+  fi
+done
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR)
 if [[ -n $staged ]]; then

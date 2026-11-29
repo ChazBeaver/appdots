@@ -43,8 +43,20 @@ check_blocked 'AI provider key' "sk$(printf -- -)$(repeat d 24)"
 check_blocked 'private key' "-----BEGIN OPENSSH PRIVATE$(printf ' ')KEY-----"
 check_blocked 'Vault token' "hvs$(printf .)$(repeat E 26)"
 check_blocked 'Docker Hub token' "dckr_pat$(printf _)$(repeat F 24)"
+check_blocked 'personal Gmail address' "contact: someone$(printf @)gmail.com"
+check_blocked 'home path with the user name' "cd /home/$(printf chaz)/projects"
 check_blocked 'kubeconfig client key' "    client-key-data: $(repeat G 60)"
 grep -q -- '--no-verify' "$fixture/output" || fail 'the way to override a false alarm is not shown'
+
+# Portable paths and placeholder addresses are fine.
+printf 'cd "$HOME/projects"\nmail: chaz@email.com\npath: /home/user/example\n' > "$work/portable.txt"
+commit 0
+# A commit authored with a personal address is blocked whatever it contains.
+printf 'again\n' >> "$work/portable.txt"
+git -C "$work" add -A
+if GIT_AUTHOR_EMAIL="someone$(printf @)gmail.com" git -C "$work" commit -q -m test > "$fixture/output" 2>&1; then fail 'a commit authored with a personal address was allowed'; fi
+grep -q "author or committer" "$fixture/output" || { cat "$fixture/output" >&2; fail 'the identity block was not explained'; }
+commit 0
 
 # Files that usually hold secrets are blocked by name, even when harmless inside.
 for name in .env config/.env.production id_ed25519 keys/server.p12 vault.kdbx terraform.tfstate infra/prod.tfstate.backup .kube/config .netrc .aws/credentials .zsh_history; do

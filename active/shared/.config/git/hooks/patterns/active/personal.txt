@@ -1,0 +1,7 @@
+# Personal details that must not reach a public repository.
+# Any personal Gmail address, and an absolute path into the home directory
+# that names the user (write $HOME or ~ instead). The bracket keeps this file
+# from matching its own rule.
+[A-Za-z0-9._%+-]+@gmail\.com
+/home/[c]haz/
+/Users/[c]haz/
