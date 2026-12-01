@@ -90,7 +90,7 @@ home-pull() {
   (( $# == 0 )) || { print -u2 -- 'Usage: home-pull'; return 1; }
   _ad_home_repos pull
 }
-_ad_register home-pull git/repos home-pull 'Pull personal repos; Read ~/.dotfiles-env.sh and fast-forward each clean checkout from its configured upstream.' run 'hp repos-update' \
+_ad_register home-pull git/repos home-pull 'Pull personal repos (hp); Read ~/.dotfiles-env.sh and fast-forward each clean checkout from its configured upstream.' run 'hp repos-update' \
     'When: You want updates from another machine in your installed personal repos.
 Example:
   home-pull
@@ -109,7 +109,7 @@ home-status() {
   (( $# == 0 )) || { print -u2 -- 'Usage: home-status'; return 1; }
   _ad_home_repos status
 }
-_ad_register home-status git/repos home-status 'Check personal Git status; Show branch, upstream, ahead/behind counts, and file changes in installed repos without fetching.' view hs \
+_ad_register home-status git/repos home-status 'Check personal Git status (hs); Show branch, upstream, ahead/behind counts, and file changes in installed repos without fetching.' view hs \
     'When: You want to see local work and cached remote status across repos.
 Example:
   home-status
@@ -147,7 +147,7 @@ home-doctor() {
   (( $# == 0 )) || { print -u2 -- 'Usage: home-doctor'; return 1; }
   _ad_home_repos doctor
 }
-_ad_register home-doctor projects home-doctor 'Check personal repos; Run ./doctor.sh in each installed checkout, continuing after failures.' view hd \
+_ad_register home-doctor projects home-doctor 'Check personal repos (hd); Run ./doctor.sh in each installed checkout, continuing after failures.' view hd \
     'When: You want to check installed configuration across personal repos.
 Example:
   home-doctor

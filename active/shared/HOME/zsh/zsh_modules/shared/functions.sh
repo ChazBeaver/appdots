@@ -22,7 +22,7 @@ home () {
   cd "$base/$choice" || return 1
 }
 
-_ad_register home projects home 'Choose a home project; Select a directory directly below ~/Projects/home and change to it.' run '' \
+_ad_register home projects home 'Choose a home project; Select a directory directly below ~/Projects/home and change to it. Each installed repo also has a cd shortcut named after it (appdots, hyprdots, setupdots, agentdots, wikinotes, omarchy-theme-vault), defined in ~/.dotfiles-env.sh by its installer.' run '' \
     'When: You need to change to a project in ~/Projects/home.
 The directory ~/Projects/home/appdots must exist for this example.
 Example:
@@ -32,7 +32,11 @@ The list excludes hidden directories.
 Type part of a directory name to reduce the list.
 Select appdots with the arrow keys.
 Press Enter to change to ~/Projects/home/appdots.
-The function uses ~/Projects/home as a fixed path.'
+The function uses ~/Projects/home as a fixed path.
+
+Shortcuts: each installed repo's installer adds a cd alias with the repo's
+name to ~/.dotfiles-env.sh, for example appdots or hyprdots. The other home
+commands are home-pull (hp), home-status (hs), home-sync, and home-doctor (hd).'
 
 cx() {
   local prev=$PWD

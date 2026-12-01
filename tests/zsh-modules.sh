@@ -66,6 +66,11 @@ verify() {
   fi
   [[ "$(gfn --list home-pull)" == *home-pull* ]] || fail 'Git palette lost home-pull'
   [[ "$(fn --list fh)" == *fh* ]] || fail 'Palette lost history search'
+  local home_list; home_list="$(COLUMNS=200 fn --list home)"
+  for name in home home-pull home-status home-sync home-doctor '(hp)' '(hs)' '(hd)' appdots hyprdots; do
+    [[ "$home_list" == *"$name"* ]] || fail "fn home does not show $name"
+  done
+  [[ "$home_list" != *fda* ]] || fail 'fn home matches an unrelated command'
   [[ ! -e "$APPDOTS_TEST_GIT_CALLED" ]] || fail 'Startup ran Git'
 }
 verify 1

@@ -34,7 +34,7 @@ fda() {
   cd -- "$dir"
 }
 
-_ad_register fda fzf 'fda [ROOT|--all]' 'Find directories, even hidden; Search from HOME, a supplied root, or /, then change to the selected directory.' run fd \
+_ad_register fda fzf 'fda [ROOT|--all]' 'Find directories, even hidden; Search from ~, a supplied root, or /, then change to the selected directory.' run fd \
     'When: You need to find a directory below ~/Projects.
 The search includes hidden directories.
 The directory ~/Projects/example must exist for this example.
