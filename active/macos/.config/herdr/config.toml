@@ -113,3 +113,6 @@ prompt_new_tab_name = false
 mouse_capture = true
 tab_bar_right = [{ type = "zoom" }, { type = "hostname" }]
 window_title = "{hostname}: {workspace}"
+
+[ui.sound]
+enabled = false
