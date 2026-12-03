@@ -2,6 +2,23 @@
 
 ---
 
+# Markdown lists
+
+In a Markdown buffer, press **Space t m** (`<leader>tm`) in normal mode or run
+`:MDListToggle` to toggle list assistance. A message shows **ON** or **OFF**.
+
+- **ON** (default): Enter at the end of a line and normal-mode `o`/`O` continue
+  numbered lists, bullets, and checkboxes. Numbered lists are renumbered automatically.
+- **OFF**: those keys use ordinary editing behavior, retaining completion and
+  autopairs. Use this to type repeated `1.` markers manually.
+
+The setting belongs to the current buffer and lasts while it remains open;
+new buffers start enabled. Markdown rendering and other plugin features stay active.
+Toggling never edits existing text, but the next assisted insertion after
+re-enabling can renumber the entire list. Explicit plugin commands remain available.
+
+---
+
 # 📂 FILES / NAVIGATION
 
 | Keymap       | Action                                              |
