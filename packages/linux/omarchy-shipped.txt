@@ -5,5 +5,9 @@
 clang
 kdenlive
 lazydocker
+moonlight-qt
+noto-fonts-cjk
 obs-studio
+sddm
+udiskie
 xournalpp
