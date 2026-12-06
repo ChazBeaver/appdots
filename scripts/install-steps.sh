@@ -97,7 +97,8 @@ echo
 # APP_DOTS_DIR, not their own path. Check mode makes no system changes.
 log_step "Step 3/4: Apply system tweaks (shared + $OS)"
 ran_system=0
-while IFS=$'\t' read -r script script_group; do
+# Give the manifest its own descriptor so system scripts inherit the caller's stdin.
+while IFS=$'\t' read -r script script_group <&3; do
   label="$(basename "$(dirname "$script")")/$(basename "$script")"
   if [ "$script_group" = unmapped ]; then
     log_err "No group owns system/$label; add it to packages/paths.tsv"
@@ -111,7 +112,7 @@ while IFS=$'\t' read -r script script_group; do
   echo "  ▶ $label"
   run_snapshot "$script"
   ran_system=1
-done < <(system_scripts "$SCRIPT_DIR" "$OS")
+done 3< <(system_scripts "$SCRIPT_DIR" "$OS")
 if [ "$ran_system" -eq 0 ]; then
   log_warn "Step 3/4: No system/ scripts ran"
 fi

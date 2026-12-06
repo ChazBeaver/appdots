@@ -161,4 +161,57 @@ manual 0 full --packages check
 : > "$ENTRY_TRACE"
 "$fixture/repo/install.sh" > "$fixture/output" 2>&1
 grep -q 'install.sh PROFILE' "$fixture/output" && [[ ! -s "$ENTRY_TRACE" ]]
+
+# Exercise the real Linux system step through both forms used by Setupdots.
+# Keep account changes, package transactions, registration, and sync in the fixture.
+export FIXTURE_OS=Linux APPDOTS_PACKAGE_BACKEND=pacman
+mkdir -p "$fixture/repo/system/linux" "$fixture/repo/system/shared"
+cp "$repo/system/linux/10-default-shell.sh" "$fixture/repo/system/linux/"
+cp "$repo/scripts/install-steps.sh" "$fixture/repo/scripts/"
+cp "$repo/lib/items.sh" "$fixture/repo/lib/"
+printf '%s\n' 'ensure_appdots_env() { export APP_DOTS_DIR="$1"; }' > "$fixture/repo/lib/env.sh"
+for step in scripts/backup.sh packages/linux/core.sh sync.sh; do
+  printf '#!/bin/sh\nexit 0\n' > "$fixture/repo/$step"
+  chmod +x "$fixture/repo/$step"
+done
+printf '#!/bin/sh\nexit 99\n' > "$fixture/bin/chsh"
+cp "$fixture/bin/chsh" "$fixture/bin/zsh"
+chmod +x "$fixture/bin/"{chsh,zsh}
+cat > "$fixture/bin/getent" <<'EOF'
+#!/usr/bin/env bash
+printf 'fixture-user:x:1000:1000::/unused:%s\n' "$(cat "$ENTRY_TRACE.shell")"
+EOF
+cat > "$fixture/bin/sudo" <<'EOF'
+#!/usr/bin/env bash
+[[ "$1" == -n ]] || exit 99
+shift
+case "$1" in
+  true|-l|-v) ;;
+  tee) [[ "$*" == 'tee -a /etc/shells' ]] && cat >/dev/null ;;
+  chsh)
+    [[ "$*" == "chsh -s $(command -v zsh) fixture-user" ]] || exit 99
+    echo chsh >> "$ENTRY_TRACE"
+    if [[ "${IGNORE_CHANGE:-0}" == 0 ]]; then printf '%s\n' "$3" > "$ENTRY_TRACE.shell"; fi
+    ;;
+  *) exit 99 ;;
+esac
+EOF
+cat > "$fixture/repo/system/shared/20-herdr-integrations.sh" <<'EOF'
+#!/usr/bin/env bash
+if [[ "${DOTFILES_NONINTERACTIVE:-0}" != 1 ]]; then
+  read -r answer && [[ "$answer" == fixture-input ]]
+fi
+EOF
+printf '/bin/bash\n' > "$ENTRY_TRACE.shell"
+: > "$ENTRY_TRACE"
+DOTFILES_NONINTERACTIVE=0 "$fixture/repo/install.sh" full add devops <<<fixture-input > "$fixture/output" 2>&1
+grep -Fxq chsh "$ENTRY_TRACE"
+[[ "$(cat "$ENTRY_TRACE.shell")" == "$fixture/bin/zsh" ]]
+run_install 0 --profile full
+if grep -Fxq chsh "$ENTRY_TRACE"; then echo 'FAIL: changed an already configured shell' >&2; exit 1; fi
+printf '/bin/bash\n' > "$ENTRY_TRACE.shell"
+IGNORE_CHANGE=1 run_install 1 --profile full
+grep -Fq 'Login shell is still /bin/bash' "$fixture/output"
+run_install 0 --profile full
+[[ "$(cat "$ENTRY_TRACE.shell")" == "$fixture/bin/zsh" ]]
 printf '%s\n' 'PASS: owner entrypoint platform dispatch, install-step reuse, doctor failures, profiles, add-ons, package modes, and word-style manual commands'
