@@ -182,6 +182,8 @@ if [ -n "$sibling_dir" ]; then
       # Compatibility with older checkouts that declared Bash arrays.
       extract_packages_from_script "$sibling_dir/packages/linux/core.sh"
     fi
+    # Packages hyprdots installs on every profile (its Linux monospace font).
+    extract_omarchy_base "$sibling_dir/packages/linux/required.txt"
     if [ -f "$sibling_dir/config/plugin-requirements.json" ]; then
       jq -r '.plugins[] | .packages[]? | .name' "$sibling_dir/config/plugin-requirements.json"
     fi

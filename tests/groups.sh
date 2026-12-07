@@ -108,6 +108,11 @@ done
 [[ "$(linux_rows pacman devops | awk -F '\t' '$2 == "aws-cli" {print $4}')" == aws-cli-v2 ]] || fail 'pacman name exception not applied'
 [[ "$(linux_rows brew devops | awk -F '\t' '$2 == "kubectl" {print $4}')" == kubernetes-cli ]] || fail 'Homebrew name exception not applied'
 [[ "$(linux_rows apt editor | awk -F '\t' '$2 == "fd" {print $4}')" == fd-find ]] || fail 'apt name exception not applied'
+# FiraCode: macOS keeps its cask; on Linux hyprdots owns the font (its ADR-0002).
+[[ "$(uname -s)" != Linux ]] || ! linux_rows pacman workstation | grep -q $'\tttf-firacode-nerd\t' ||
+  fail 'appdots still declares the FiraCode font on Linux'
+grep -q $'^ttf-firacode-nerd\t-\tttf-firacode-nerd\tcask:font-fira-code-nerd-font\tmanual\tmacos$' "$repo/packages/names.tsv" ||
+  fail 'the macOS FiraCode cask row changed'
 [[ "$(linux_rows apt core | awk -F '\t' '$2 == "yazi" {print $4}')" == manual ]] || fail 'application without an apt package is not marked manual'
 ! APPDOTS_PACKAGE_BACKEND=apt packages_to_install apt core | grep -Fxq manual || fail 'a manual marker was offered to apt as a package name'
 for tool in kubectl terraform ssh helm k9s podman ansible aws-cli github-cli; do

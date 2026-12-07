@@ -34,7 +34,7 @@ aws-cli	aws	aws-cli-v2	awscli	awscli	all
 github-cli	gh	github-cli	gh	gh	all
 ghostty	ghostty	ghostty	cask:ghostty	manual	all
 herdr	herdr	herdr	herdr	manual	linux
-ttf-firacode-nerd	-	ttf-firacode-nerd	cask:font-fira-code-nerd-font	manual	all
+ttf-firacode-nerd	-	ttf-firacode-nerd	cask:font-fira-code-nerd-font	manual	macos
 ttf-cascadia-mono-nerd	-	ttf-cascadia-mono-nerd	ttf-cascadia-mono-nerd	manual	linux
 noto-fonts-extra	-	noto-fonts-extra	noto-fonts-extra	fonts-noto-extra	linux
 keepassxc	keepassxc	keepassxc	cask:keepassxc	keepassxc	all

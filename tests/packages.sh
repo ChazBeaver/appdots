@@ -18,12 +18,13 @@ printf 'fixture-font\t-\tfixture-font-pkg\tcask:fixture-font-cask\tfixture-font-
 export APPDOTS_SELECTION_FILE="$fixture/no-selection"
 printf 'terraform # sibling package\n' > "$fixture/sibling/packages/linux/pacman.txt"
 : > "$fixture/sibling/packages/linux/aur.txt"
+printf 'sibling-font\n' > "$fixture/sibling/packages/linux/required.txt"
 printf '{"plugins":{"example":{"packages":[{"name":"plugin-tool","source":"aur"}]}}}\n' > "$fixture/sibling/config/plugin-requirements.json"
 printf 'export HYPR_DOTS_DIR="%s"\n' "$fixture/sibling" > "$fixture/env"
 printf 'base-tool\n' > "$fixture/omarchy/install/omarchy-base.packages"
 printf 'linux-omarchy\nvulkan-radeon\n' > "$fixture/omarchy/install/omarchy-other.packages"
-printf 'fixture-shell\nfixture-font-pkg\nterraform\nplugin-tool\nlinux-omarchy\nvulkan-radeon\nomarchy\ntransitive-dependency\n' > "$fixture/installed"
-printf 'terraform\nplugin-tool\nlinux-omarchy\nvulkan-radeon\nomarchy\n' > "$fixture/leaves"
+printf 'fixture-shell\nfixture-font-pkg\nterraform\nplugin-tool\nsibling-font\nlinux-omarchy\nvulkan-radeon\nomarchy\ntransitive-dependency\n' > "$fixture/installed"
+printf 'terraform\nplugin-tool\nlinux-omarchy\nvulkan-radeon\nomarchy\nsibling-font\n' > "$fixture/leaves"
 cat > "$fixture/bin/pacman" <<'EOF'
 #!/usr/bin/env bash
 case "$*" in
