@@ -1,0 +1,32 @@
+# Neutral charcoal surfaces, softened azure accents, cloud text, and leafy colors.
+mode = "dark"
+
+accent = "#5babd6"
+selection = "#4e5253"
+muted = "#9fa2a3"
+
+background = "#202222"
+dark_background = "#171919"
+darker_background = "#101212"
+lighter_background = "#303233"
+
+foreground = "#dae5e1"
+dark_foreground = "#a6bfc1"
+light_foreground = "#e5ebe3"
+bright_foreground = "#eff2e9"
+
+red = "#c48177"
+yellow = "#d6c694"
+orange = "#c59c74"
+green = "#a0b06a"
+cyan = "#69b6b6"
+blue = "#5ba0d6"
+magenta = "#ab92ac"
+brown = "#a8977e"
+
+bright_red = "#d49e8f"
+bright_yellow = "#dfd4ab"
+bright_green = "#b6c587"
+bright_cyan = "#8cc9c3"
+bright_blue = "#83bbdc"
+bright_magenta = "#c3abbf"
