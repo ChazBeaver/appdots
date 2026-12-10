@@ -2,20 +2,54 @@
 
 ---
 
-# Markdown lists
+# Toggles (Linux and macOS)
+
+The leader key is **Space**. Press **Space t** and pause to see the toggle group.
+
+| Keymap | Action | Scope |
+| --- | --- | --- |
+| `<leader>tm` | Toggle rendered Markdown formatting | All Markdown buffers |
+| `<leader>tl` | Toggle Markdown list assistance | Current Markdown buffer |
+| `<leader>tr` | Toggle relative line numbers | Current window |
+| `<leader>tw` | Toggle soft wrapping | Current window |
+| `<leader>tv` | Show/hide tabs, trailing spaces, and nonbreaking spaces | Current window |
+| `<leader>tn` | Hide all line numbers or restore their previous settings | Current window |
+
+## Relative line numbers
+
+On Linux and macOS, press **Space t r** (`<leader>tr`) in normal mode to toggle
+relative line numbers in the current window. The absolute-number setting is unchanged.
+The previous shortcut, **Space r n u** (`<leader>rnu`), also works.
+
+**Space t n** hides both absolute and relative numbers, then restores the previous
+combination. If both were already off with no saved choice, it enables absolute
+numbers. **Space t w** changes display wrapping without inserting line breaks.
+**Space t v** reveals invisible characters without changing the file.
+
+---
+
+## Markdown rendering
 
 In a Markdown buffer, press **Space t m** (`<leader>tm`) in normal mode or run
+`:RenderMarkdown toggle` to switch rendered headings, checkboxes, tables, and
+code blocks on/off. This does not change the file contents or list assistance.
+
+## Markdown lists
+
+In a Markdown buffer, press **Space t l** (`<leader>tl`) in normal mode or run
 `:MDListToggle` to toggle list assistance. A message shows **ON** or **OFF**.
 
 - **ON** (default): Enter at the end of a line and normal-mode `o`/`O` continue
   numbered lists, bullets, and checkboxes. Numbered lists are renumbered automatically.
-- **OFF**: those keys use ordinary editing behavior, retaining completion and
-  autopairs. Use this to type repeated `1.` markers manually.
+- **OFF**: those keys use ordinary editing behavior, retaining popup completion.
+  Use this to type repeated `1.` markers manually.
 
 The setting belongs to the current buffer and lasts while it remains open;
 new buffers start enabled. Markdown rendering and other plugin features stay active.
 Toggling never edits existing text, but the next assisted insertion after
 re-enabling can renumber the entire list. Explicit plugin commands remain available.
+
+Automatic bracket/quote pairing is not configured on either platform.
 
 ---
 

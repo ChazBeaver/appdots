@@ -16,6 +16,9 @@ o.showmatch = true
 o.signcolumn = "yes"
 o.scrolloff = 8
 
+-- Visible only when list is enabled (Space t v).
+vim.opt.listchars:append({ tab = "» ", trail = "·", nbsp = "␣" })
+
 -- Search: case-insensitive unless the pattern has a capital; live preview of :s
 o.ignorecase = true
 o.smartcase = true

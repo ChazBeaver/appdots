@@ -187,10 +187,37 @@ vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highl
 -- <leader>nh also clears search highlighting (same as :nohlsearch)
 vim.keymap.set("n", "<leader>nh", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 
--- Toggle Relative Numbers
-vim.keymap.set("n", "<leader>rnu", function()
-  vim.cmd("set rnu!")
-end, { desc = "[P] Toggle Relative Line Numbers" })
+-- Display-only toggles: each window keeps its own settings.
+vim.keymap.set("n", "<leader>tw", function()
+  vim.wo.wrap = not vim.wo.wrap
+end, { desc = "Toggle soft wrapping" })
+
+vim.keymap.set("n", "<leader>tv", function()
+  vim.wo.list = not vim.wo.list
+end, { desc = "Toggle visible whitespace" })
+
+vim.keymap.set("n", "<leader>tn", function()
+  if vim.wo.number or vim.wo.relativenumber then
+    vim.w.appdots_number_state = {
+      number = vim.wo.number,
+      relativenumber = vim.wo.relativenumber,
+    }
+    vim.wo.number = false
+    vim.wo.relativenumber = false
+  else
+    local saved = vim.w.appdots_number_state or { number = true, relativenumber = false }
+    vim.wo.number = saved.number
+    vim.wo.relativenumber = saved.relativenumber
+    vim.w.appdots_number_state = nil
+  end
+end, { desc = "Toggle all line numbers" })
+
+-- Toggle relative numbers in the current window; keep the previous shortcut.
+for _, lhs in ipairs({ "<leader>tr", "<leader>rnu" }) do
+  vim.keymap.set("n", lhs, function()
+    vim.wo.relativenumber = not vim.wo.relativenumber
+  end, { desc = "Toggle relative line numbers" })
+end
 
 -- Delete All Marks
 vim.keymap.set("n", "<leader>mD", [[:delmarks!<CR>]],
