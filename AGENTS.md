@@ -12,8 +12,12 @@ what an agent must do differently here.
 
 - Managed application configs live under `active/<scope>/` and `bin/<scope>/`
   and map to fixed places in `$HOME` (see README "Scopes"). Installer code,
-  tests, and documentation support those scopes. Hyprland and Omarchy config
-  belong to hyprdots; global agent rules and portable skills belong to
+  tests, and documentation support those scopes. Appdots owns application
+  configs meant to work on macOS and Linux alike; `active/linux/` holds only
+  Linux overrides of those same applications. Linux and Omarchy system
+  settings (Hyprland, the Omarchy shell, the audio stack, Bluetooth, sleep
+  hooks, device rules) belong to hyprdots, even when they configure a single
+  program; global agent rules and portable skills belong to
   agentdots. Repository procedures belong in `.agents/skills/`.
 - The global commit guard (`active/shared/.config/git/hooks/pre-commit` and
   its `patterns/` lists) protects every repository on the machine, most of

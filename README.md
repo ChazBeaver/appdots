@@ -511,7 +511,7 @@ appdots/
 
 ## 🔄 Relationship with Hyprdots
 
-`appdots` and `hyprdots` are sibling repos. Both write their install path to `~/.dotfiles-env.sh` so each repo's `doctor/packages.sh` can filter out the other's declared packages from drift reports, preventing false positives. Hyprdots reads Appdots' declarations through `./install.sh --list`. Cross-platform command-line tools, including the `devops` group, belong here; Omarchy desktop packages belong in hyprdots.
+`appdots` and `hyprdots` are sibling repos. Both write their install path to `~/.dotfiles-env.sh` so each repo's `doctor/packages.sh` can filter out the other's declared packages from drift reports, preventing false positives. Hyprdots reads Appdots' declarations through `./install.sh --list`. Cross-platform command-line tools, including the `devops` group, belong here; Omarchy desktop packages belong in hyprdots. The same split applies to configuration: application configs that work on macOS and Linux alike (with Linux overrides under `active/linux/`) belong here, while Linux and Omarchy system settings such as Hyprland, the audio stack, Bluetooth, sleep hooks, and device rules belong in hyprdots.
 
 Both repos share the same `lib/` architecture and shell conventions.
 
