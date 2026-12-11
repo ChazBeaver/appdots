@@ -54,6 +54,75 @@ It changes to ~/.codex and starts Codex there.
 When Codex stops, the shell returns to the recorded directory.
 Use cx without arguments.'
 
+# Start a new timestamped note in the platform's notes directory.
+note() {
+  emulate -L zsh
+  zmodload zsh/datetime
+
+  local notes_dir="${NOTES_DIR:-}"
+  [[ -n "$notes_dir" ]] || {
+    echo "❌ NOTES_DIR is not set"
+    return 1
+  }
+  mkdir -p "$notes_dir" || return 1
+
+  # One clock reading names the file and writes its heading. The name is
+  # year-first so files sort by date, with seconds so each note gets its
+  # own file; the heading inside carries the date as written.
+  local now=$EPOCHSECONDS name heading file
+  strftime -s name '%Y-%m-%d_%I%M%S%p' $now
+  strftime -s heading '%m/%d/%Y %I:%M %p' $now
+  file="$notes_dir/$name.md"
+
+  [[ -e "$file" ]] || printf '# %s\n\n' "$heading" > "$file" || return 1
+
+  # "+" opens at the last line, below the heading.
+  "${EDITOR:-vi}" + "$file"
+}
+
+_ad_register note projects note 'Start a new note; Create a Markdown file named for the current date and time in the notes directory and open it in the editor.' run '' \
+    'When: You need to write a new note immediately.
+Example:
+  note
+Result: At 3:45:07 PM on December 11, 2026 the function creates
+2026-12-11_034507PM.md in the notes directory.
+That directory is ~/Documents/notes on Linux.
+On macOS it is ~/Projects/work/notes.
+The file starts with the heading "# 12/11/2026 03:45 PM".
+The editor opens the file with the cursor below the heading.
+Each note gets its own file, and the names sort by date.
+Use notes to browse existing notes.'
+
+# Open the to-do list kept in the platform's notes directory.
+todo() {
+  emulate -L zsh
+
+  local notes_dir="${NOTES_DIR:-}"
+  [[ -n "$notes_dir" ]] || {
+    echo "❌ NOTES_DIR is not set"
+    return 1
+  }
+  mkdir -p "$notes_dir" || return 1
+
+  # One fixed name, so the function and the desktop shortcut always open
+  # the same file; "00-" sorts it above the dated notes.
+  local file="$notes_dir/00-to-do-list.md"
+  [[ -e "$file" ]] || printf '# To-do\n\n' > "$file" || return 1
+
+  "${EDITOR:-vi}" "$file"
+}
+
+_ad_register todo projects todo 'Open the to-do list; Open 00-to-do-list.md from the notes directory in the editor, creating it when it is missing.' run '' \
+    'When: You need to read or change your to-do list.
+Example:
+  todo
+Result: The editor opens 00-to-do-list.md from the notes directory.
+That directory is ~/Documents/notes on Linux.
+On macOS it is ~/Projects/work/notes.
+The function creates the file with a "# To-do" heading if it is missing.
+Keep the file under that name so todo continues to find it.
+Use notes to browse the other files in Yazi.'
+
 reporoot() {
   emulate -L zsh
   local checkout_root

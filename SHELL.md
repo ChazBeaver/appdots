@@ -68,6 +68,8 @@ or installed first; `mkcd` and `notes` create their own target directories.
 | `fh` | Pick from this shell's history and insert the command into the prompt. |
 | `y ~/Downloads` | Open Yazi, then adopt its final directory when it exits. |
 | `notes` | Open Yazi in `~/Documents/notes` on Linux or `~/Projects/work/notes` on macOS; this is separate from Wikinotes. |
+| `note` | Create a Markdown note named for the current date and time (for example `2026-12-11_034507PM.md`) in the same notes directory (`$NOTES_DIR`) and open it in `$EDITOR`. |
+| `todo` | Open the to-do list, `00-to-do-list.md`, from the same notes directory in `$EDITOR`; create it when missing. |
 | `cx` | Launch the installed Codex CLI in `~/.codex`, then return; it takes no forwarded arguments. |
 | `edit-zshrc` | Edit `~/.zshrc` via Vim (normally aliased to Neovim). |
 | `printcolors` | Display terminal colors 0–255. |

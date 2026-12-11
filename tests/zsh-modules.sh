@@ -30,7 +30,7 @@ source "$APPDOTS_TEST_STARTUP"
 set -eu
 setopt pipefail
 
-shared_functions=(fn home cx reporoot edit-zshrc mkcd y printcolors fda fe fcd fh
+shared_functions=(fn home cx note todo reporoot edit-zshrc mkcd y printcolors fda fe fcd fh
   home-pull home-status home-sync home-doctor grc grr grp grs gsp gmm gpp gpl
   gfn gdf gbc gbi gmo gmi gbu gbo gbl gbs gbv gbp gbr gbd)
 if [[ "$APPDOTS_TEST_OS" == Linux ]]; then

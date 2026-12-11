@@ -14,7 +14,7 @@ Replace MODE with a mode that webcam-launch accepts.'
 
 # launch Yazi in the notes directory
 notes() {
-    local notes_dir="$HOME/Documents/notes"
+    local notes_dir="$NOTES_DIR"
     [[ -d "$notes_dir" ]] || mkdir -p "$notes_dir"
     yazi "$notes_dir"
 }
